@@ -53,8 +53,8 @@ export interface DataTableProps<T> {
 function cellMeta(meta: { sticky?: "left" | "right"; align?: "right" } | undefined, kind: "head" | "cell") {
   return cn(
     meta?.align === "right" && "text-right",
-    meta?.sticky === "right" && cn("sticky right-0 border-l border-border", kind === "head" ? "z-sticky bg-surface-muted" : "bg-surface group-hover:bg-surface-muted"),
-    meta?.sticky === "left" && cn("sticky left-0 border-r border-border", kind === "head" ? "z-sticky bg-surface-muted" : "bg-surface group-hover:bg-surface-muted"),
+    meta?.sticky === "right" && cn("sticky right-0 border-l border-border", kind === "head" ? "z-sticky bg-table-header" : "bg-surface group-hover:bg-surface-muted"),
+    meta?.sticky === "left" && cn("sticky left-0 border-r border-border", kind === "head" ? "z-sticky bg-table-header" : "bg-surface group-hover:bg-surface-muted"),
   );
 }
 
@@ -95,7 +95,7 @@ export function DataTable<T>({
     <div className={cn("flex flex-col gap-3", className)}>
       <div className="overflow-x-auto rounded-card border border-border bg-surface">
         <table className="w-full border-collapse font-sans text-body">
-          <thead className="sticky top-0 z-sticky border-b border-border bg-surface-muted text-muted-foreground">
+          <thead className="sticky top-0 z-sticky border-b border-border bg-table-header text-muted-foreground">
             {table.getHeaderGroups().map((hg) => (
               <tr key={hg.id}>
                 {hg.headers.map((header) => {

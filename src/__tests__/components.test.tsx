@@ -13,6 +13,8 @@ import {
   Input,
   SegmentedControl,
   StatusBadge,
+  TableCard,
+  TablePagination,
   Tabs,
   TabsContent,
   TabsList,
@@ -191,5 +193,38 @@ describe("Dialogs and layout", () => {
     );
     expect(screen.getByText("Page body").closest(".bg-surface")).not.toBeNull();
     expect(screen.getByRole("navigation", { name: "Main navigation" })).toBeTruthy();
+  });
+
+  it("renders TableCard with rounded-card border and TablePagination with MojaBoard controls", () => {
+    const onPageChange = vi.fn();
+    const onPageSizeChange = vi.fn();
+    render(
+      <div className="flex flex-col gap-3">
+        <TableCard>
+          <div>Table body</div>
+        </TableCard>
+        <TablePagination
+          page={1}
+          pageSize={10}
+          total={65}
+          onPageChange={onPageChange}
+          onPageSizeChange={onPageSizeChange}
+          labels={{
+            showing: (from, to, total) => `Showing ${from} - ${to} of ${total} results`,
+            perPage: "Per page",
+            previous: "Previous page",
+            next: "Next page",
+            go: "Go",
+          }}
+        />
+      </div>,
+    );
+    expect(screen.getByText("Showing 1 - 10 of 65 results")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Page 2" })).toBeTruthy();
+    expect(screen.getByText("...")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("Jump to page"), { target: { value: "4" } });
+    fireEvent.click(screen.getByRole("button", { name: "Go" }));
+    expect(onPageChange).toHaveBeenCalledWith(4);
+    expect(screen.getByRole("combobox", { name: "Per page" })).toBeTruthy();
   });
 });

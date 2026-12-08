@@ -2,6 +2,13 @@
 
 All notable changes to `@agoraford/ui`. Apps pin an exact tag, never a branch.
 
+## 0.9.0
+
+- New: `TableCard` primitive (`rounded-card border border-border bg-surface overflow-hidden`), matching live MojaBoard table containers even when nested inside an outer page surface card.
+- New: `--ui-table-header` / `bg-table-header` design token (`#F8FAFC` light, `#212529` dark) applied to `TableHeader` and `DataTable` `<thead>` so dark-mode table headers match live MojaBoard.
+- Changed: `TablePagination` updated to match live MojaBoard pagination: range summary on the left, numbered page buttons with ellipses, jump-to-page input + `Go` button, and `{size}/Page` select on the right (removing `first`/`last` chevron buttons; `labels.first` and `labels.last` kept optional for backwards compatibility).
+- `TableRow` includes `group` so sticky cells hover in sync with the row.
+
 ## 0.8.2
 
 - Fixed: `DatePicker` and `DateRangePicker` calendars rendered unstyled (cramped grid, no spacing, no selected or today state). Added token-based `classNames` for react-day-picker, shared by both pickers. Visual change for every app that uses them.

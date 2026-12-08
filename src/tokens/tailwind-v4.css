@@ -27,6 +27,7 @@
   --color-background: rgb(var(--ui-background));
   --color-surface: rgb(var(--ui-surface));
   --color-surface-muted: rgb(var(--ui-surface-muted));
+  --color-table-header: rgb(var(--ui-table-header));
 
   --color-foreground: rgb(var(--ui-foreground));
   --color-muted-foreground: rgb(var(--ui-muted-foreground));

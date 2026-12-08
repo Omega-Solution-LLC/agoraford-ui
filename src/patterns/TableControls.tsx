@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Check, ChevronLeft, ChevronRight, ChevronsLeft, ChevronsRight, Columns3, MoreHorizontal } from "lucide-react";
+import { Check, ChevronLeft, ChevronRight, Columns3, MoreHorizontal } from "lucide-react";
 import { cn } from "../lib/cn";
 import { Button } from "../primitives/Button";
 import { Select } from "../primitives/Select";
@@ -177,44 +177,162 @@ export interface TablePaginationProps {
   onPageChange: (page: number) => void;
   onPageSizeChange: (size: number) => void;
   labels: {
-    /** e.g. "Showing 1 to 20 of 54". */
-    showing: (from: number, to: number, total: number) => string;
-    perPage: string;
-    first: string;
+    /** e.g. "Showing 1 - 20 of 54 results". */
+    showing: (from: number, to: number, total: number) => React.ReactNode;
+    perPage?: string;
+    perPageOption?: (size: number) => string;
     previous: string;
     next: string;
-    last: string;
+    go?: string;
+    jumpToPage?: string;
+    /** @deprecated Kept optional for backwards compatibility with older callers. */
+    first?: string;
+    /** @deprecated Kept optional for backwards compatibility with older callers. */
+    last?: string;
   };
   className?: string;
 }
 
-/** Footer: range text, per-page select, first/prev/next/last. Every control is 32px tall (`h-control-sm`). */
-export function TablePagination({ page, pageSize, total, pageSizeOptions = [10, 20, 50, 100], onPageChange, onPageSizeChange, labels, className }: TablePaginationProps) {
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+function getVisiblePages(currentPage: number, totalPages: number): (number | "...")[] {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pagesToShow = new Set([
+    1,
+    2,
+    totalPages - 1,
+    totalPages,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1,
+  ]);
+  const sorted = Array.from(pagesToShow)
+    .filter((p) => p >= 1 && p <= totalPages)
+    .sort((a, b) => a - b);
+  const visible: (number | "...")[] = [];
+  let last = 0;
+  for (const p of sorted) {
+    if (last !== 0 && p > last + 1) visible.push("...");
+    visible.push(p);
+    last = p;
+  }
+  return visible;
+}
+
+/**
+ * Footer below a table: range text on the left, numbered pages with ellipses,
+ * jump-to-page input + Go button, and per-page select on the right (matches MojaBoard).
+ * Every control is 32px tall (`h-control-sm`).
+ */
+export function TablePagination({
+  page,
+  pageSize,
+  total,
+  pageSizeOptions = [10, 20, 50, 100],
+  onPageChange,
+  onPageSizeChange,
+  labels,
+  className,
+}: TablePaginationProps) {
+  const [jumpInput, setJumpInput] = React.useState("");
+  const pageCount = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const nav = "h-control-sm w-control-sm p-0 [&_svg]:size-4";
+  const visiblePages = React.useMemo(() => getVisiblePages(page, pageCount), [page, pageCount]);
+  const sizeOptions = React.useMemo(
+    () => (pageSizeOptions.includes(pageSize) ? pageSizeOptions : [...pageSizeOptions, pageSize].sort((a, b) => a - b)),
+    [pageSizeOptions, pageSize],
+  );
+
+  const handleJump = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const target = Number.parseInt(jumpInput, 10);
+    if (!Number.isNaN(target) && target >= 1 && target <= pageCount && target !== page) {
+      onPageChange(target);
+    }
+    setJumpInput("");
+  };
+
+  const navBtn = "h-control-sm w-control-sm border-border bg-table-header p-0 text-muted-foreground hover:bg-surface-muted hover:text-foreground [&_svg]:size-4";
+  const pageBtn = "h-control-sm min-w-control-sm px-2 text-small tabular-nums";
+
   return (
     <div className={cn("flex flex-wrap items-center justify-between gap-3 font-sans text-small text-muted-foreground", className)}>
-      <div className="flex flex-wrap items-center gap-4">
-        <span>{labels.showing(from, to, total)}</span>
-        <div className="flex items-center gap-2">
-          <span>{labels.perPage}</span>
-          <Select
-            aria-label={labels.perPage}
-            value={String(pageSize)}
-            onValueChange={(v) => onPageSizeChange(Number(v))}
-            options={pageSizeOptions.map((n) => ({ value: String(n), label: String(n) }))}
-            className="h-control-sm w-20 text-small"
-          />
+      <span>{labels.showing(from, to, total)}</span>
+      <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex items-center gap-1.5">
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={labels.previous}
+            disabled={page <= 1}
+            onClick={() => onPageChange(page - 1)}
+            className={navBtn}
+          >
+            <ChevronLeft aria-hidden="true" />
+          </Button>
+          {visiblePages.map((p, index) =>
+            p === "..." ? (
+              <span key={`ellipsis-${index}`} className="inline-flex h-control-sm min-w-6 items-center justify-center text-small text-muted-foreground select-none">
+                ...
+              </span>
+            ) : (
+              <Button
+                key={p}
+                type="button"
+                variant={p === page ? "primary" : "outline"}
+                aria-current={p === page ? "page" : undefined}
+                aria-label={`Page ${p}`}
+                onClick={() => {
+                  if (p !== page) onPageChange(p);
+                }}
+                className={cn(
+                  pageBtn,
+                  p !== page && "border-border bg-table-header text-foreground/80 hover:bg-surface-muted hover:text-foreground",
+                )}
+              >
+                {p}
+              </Button>
+            ),
+          )}
+          <Button
+            type="button"
+            variant="outline"
+            aria-label={labels.next}
+            disabled={page >= pageCount}
+            onClick={() => onPageChange(page + 1)}
+            className={navBtn}
+          >
+            <ChevronRight aria-hidden="true" />
+          </Button>
         </div>
-      </div>
-      <div className="flex items-center gap-1">
-        <Button variant="outline" aria-label={labels.first} disabled={page <= 1} onClick={() => onPageChange(1)} className={nav}><ChevronsLeft aria-hidden="true" /></Button>
-        <Button variant="outline" aria-label={labels.previous} disabled={page <= 1} onClick={() => onPageChange(page - 1)} className={nav}><ChevronLeft aria-hidden="true" /></Button>
-        <span className="inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-control bg-brand px-2 text-small font-semibold tabular-nums text-white">{page}</span>
-        <Button variant="outline" aria-label={labels.next} disabled={page >= pageCount} onClick={() => onPageChange(page + 1)} className={nav}><ChevronRight aria-hidden="true" /></Button>
-        <Button variant="outline" aria-label={labels.last} disabled={page >= pageCount} onClick={() => onPageChange(pageCount)} className={nav}><ChevronsRight aria-hidden="true" /></Button>
+
+        <form onSubmit={handleJump} className="flex items-center gap-1.5">
+          <input
+            type="number"
+            min={1}
+            max={pageCount}
+            value={jumpInput}
+            onChange={(e) => setJumpInput(e.target.value)}
+            placeholder={`1-${pageCount}`}
+            aria-label={labels.jumpToPage ?? "Jump to page"}
+            className="h-control-sm w-16 rounded-control border border-border bg-surface px-2 text-center font-sans text-small tabular-nums text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-table-header"
+          />
+          <Button type="submit" variant="primary" size="sm" className="h-control-sm px-3.5">
+            {labels.go ?? "Go"}
+          </Button>
+        </form>
+
+        <Select
+          aria-label={labels.perPage ?? "Per page"}
+          value={String(pageSize)}
+          onValueChange={(v) => onPageSizeChange(Number(v))}
+          options={sizeOptions.map((n) => ({
+            value: String(n),
+            label: labels.perPageOption ? labels.perPageOption(n) : `${n}/Page`,
+          }))}
+          className="h-control-sm w-28 border-border bg-surface text-small dark:bg-table-header"
+        />
       </div>
     </div>
   );

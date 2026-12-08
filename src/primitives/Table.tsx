@@ -3,6 +3,30 @@ import { cn } from "../lib/cn";
 
 /* Plain table primitives. Sorting, selection and pagination belong to DataTable. */
 
+export interface TableCardProps extends React.HTMLAttributes<HTMLDivElement> {
+  /** Dims the table card while a background refresh is in flight. */
+  busy?: boolean;
+}
+
+/** Bordered, rounded surface wrapper for a table (matches live MojaBoard). Pair with TablePagination outside below. */
+export const TableCard = React.forwardRef<HTMLDivElement, TableCardProps>(
+  ({ className, busy = false, children, ...props }, ref) => (
+    <div
+      ref={ref}
+      aria-busy={busy || undefined}
+      className={cn(
+        "[contain:paint] overflow-hidden rounded-card border border-border bg-surface transition-opacity",
+        busy && "opacity-60",
+        className,
+      )}
+      {...props}
+    >
+      {children}
+    </div>
+  ),
+);
+TableCard.displayName = "TableCard";
+
 export interface TableProps extends React.TableHTMLAttributes<HTMLTableElement> {
   /** Class applied to the horizontal scroll wrapper. */
   wrapperClassName?: string;
@@ -27,7 +51,7 @@ export const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLA
     <thead
       ref={ref}
       className={cn(
-        "border-b border-border bg-surface-muted font-sans text-caption font-semibold uppercase tracking-wider text-muted-foreground select-none",
+        "border-b border-border bg-table-header font-sans text-caption font-semibold uppercase tracking-wider text-muted-foreground select-none",
         className,
       )}
       {...props}
@@ -54,7 +78,7 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn("transition-colors hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className)}
+      className={cn("group transition-colors hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className)}
       {...props}
     />
   ),

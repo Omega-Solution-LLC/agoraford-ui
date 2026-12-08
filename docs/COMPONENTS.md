@@ -177,9 +177,9 @@ Do not nest cards inside cards. Use `SectionCard` or a bare grid instead.
 
 ### Table family
 
-`Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
+`TableCard`, `Table`, `TableHeader`, `TableBody`, `TableFooter`, `TableRow`, `TableHead`, `TableCell`, `TableCaption`.
 
-Plain, styled table primitives with a horizontal scroll wrapper. Use [`DataTable`](#datatable) when you need sorting, selection, pinned columns or pagination.
+Plain, styled table primitives with a horizontal scroll wrapper and bordered `TableCard` container. Use [`DataTable`](#datatable) when you need TanStack sorting, selection, or pinned columns.
 
 ### Breadcrumb
 
@@ -277,7 +277,7 @@ const [visibility, setVisibility] = useColumnVisibility("matters.table.columns")
 
 ### TablePagination
 
-`page`, `pageSize`, `total`, `pageSizeOptions` (default `[10, 20, 50, 100]`), `onPageChange`, `onPageSizeChange`, `labels: { showing(from, to, total); perPage; first; previous; next; last }`. Controls are 32px tall.
+`page`, `pageSize`, `total`, `pageSizeOptions` (default `[10, 20, 50, 100]`), `onPageChange`, `onPageSizeChange`, `labels: { showing(from, to, total); previous; next; perPage?; perPageOption?(size); go?; jumpToPage? }`. Renders MojaBoard-style range summary on the left, numbered page buttons with ellipses, jump-to-page input + `Go` button, and `{size}/Page` select on the right. Controls are 32px tall and sit below the table card.
 
 ### SearchInput and FilterBar
 

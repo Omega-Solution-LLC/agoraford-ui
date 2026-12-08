@@ -79,12 +79,11 @@ export const WithPagination: Story = {
         onPageChange={() => {}}
         onPageSizeChange={() => {}}
         labels={{
-          showing: (from, to, total) => `Showing ${from} to ${to} of ${total}`,
-          perPage: "Rows per page",
-          first: "First page",
+          showing: (from, to, total) => `Showing ${from} - ${to} of ${total} results`,
+          perPage: "Per page",
           previous: "Previous page",
           next: "Next page",
-          last: "Last page",
+          go: "Go",
         }}
       />
     ),

@@ -40,6 +40,7 @@ export default {
           DEFAULT: rgb("surface"),
           muted: rgb("surface-muted"),
         },
+        "table-header": rgb("table-header"),
         foreground: rgb("foreground"),
         "muted-foreground": rgb("muted-foreground"),
         border: {

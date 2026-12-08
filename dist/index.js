@@ -4,7 +4,7 @@ import { Slot } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
 import { clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
-import { EyeOff, Eye, Check, X, Bell, LoaderCircle, CircleHelp, ChevronDown, ChevronRight, ChevronLeft, MoreHorizontal, ArrowUp, ArrowDown, ArrowUpDown, Columns3, ChevronsLeft, ChevronsRight, Search, Inbox, AlertTriangle, CircleCheck, Circle, CalendarDays, Upload, Menu, LayoutList, LayoutGrid } from 'lucide-react';
+import { EyeOff, Eye, Check, X, Bell, LoaderCircle, CircleHelp, ChevronDown, ChevronRight, ChevronLeft, MoreHorizontal, ArrowUp, ArrowDown, ArrowUpDown, Columns3, Search, Inbox, AlertTriangle, CircleCheck, Circle, CalendarDays, Upload, Menu, LayoutList, LayoutGrid } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as SelectPrimitive from '@radix-ui/react-select';
@@ -561,6 +561,23 @@ function SegmentedControl({
     }
   );
 }
+var TableCard = React13.forwardRef(
+  ({ className, busy = false, children, ...props }, ref) => /* @__PURE__ */ jsx(
+    "div",
+    {
+      ref,
+      "aria-busy": busy || void 0,
+      className: cn(
+        "[contain:paint] overflow-hidden rounded-card border border-border bg-surface transition-opacity",
+        busy && "opacity-60",
+        className
+      ),
+      ...props,
+      children
+    }
+  )
+);
+TableCard.displayName = "TableCard";
 var Table = React13.forwardRef(
   ({ className, wrapperClassName, ...props }, ref) => /* @__PURE__ */ jsx("div", { className: cn("w-full overflow-x-auto", wrapperClassName), children: /* @__PURE__ */ jsx(
     "table",
@@ -578,7 +595,7 @@ var TableHeader = React13.forwardRef(
     {
       ref,
       className: cn(
-        "border-b border-border bg-surface-muted font-sans text-caption font-semibold uppercase tracking-wider text-muted-foreground select-none",
+        "border-b border-border bg-table-header font-sans text-caption font-semibold uppercase tracking-wider text-muted-foreground select-none",
         className
       ),
       ...props
@@ -599,7 +616,7 @@ var TableRow = React13.forwardRef(
     "tr",
     {
       ref,
-      className: cn("transition-colors hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className),
+      className: cn("group transition-colors hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className),
       ...props
     }
   )
@@ -757,8 +774,8 @@ function Ellipsis({ className }) {
 function cellMeta(meta, kind) {
   return cn(
     meta?.align === "right" && "text-right",
-    meta?.sticky === "right" && cn("sticky right-0 border-l border-border", kind === "head" ? "z-sticky bg-surface-muted" : "bg-surface group-hover:bg-surface-muted"),
-    meta?.sticky === "left" && cn("sticky left-0 border-r border-border", kind === "head" ? "z-sticky bg-surface-muted" : "bg-surface group-hover:bg-surface-muted")
+    meta?.sticky === "right" && cn("sticky right-0 border-l border-border", kind === "head" ? "z-sticky bg-table-header" : "bg-surface group-hover:bg-surface-muted"),
+    meta?.sticky === "left" && cn("sticky left-0 border-r border-border", kind === "head" ? "z-sticky bg-table-header" : "bg-surface group-hover:bg-surface-muted")
   );
 }
 function DataTable({
@@ -789,7 +806,7 @@ function DataTable({
   const rows = table.getRowModel().rows;
   return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-3", className), children: [
     /* @__PURE__ */ jsx("div", { className: "overflow-x-auto rounded-card border border-border bg-surface", children: /* @__PURE__ */ jsxs("table", { className: "w-full border-collapse font-sans text-body", children: [
-      /* @__PURE__ */ jsx("thead", { className: "sticky top-0 z-sticky border-b border-border bg-surface-muted text-muted-foreground", children: table.getHeaderGroups().map((hg) => /* @__PURE__ */ jsx("tr", { children: hg.headers.map((header) => {
+      /* @__PURE__ */ jsx("thead", { className: "sticky top-0 z-sticky border-b border-border bg-table-header text-muted-foreground", children: table.getHeaderGroups().map((hg) => /* @__PURE__ */ jsx("tr", { children: hg.headers.map((header) => {
         const sortable = header.column.getCanSort();
         const dir = header.column.getIsSorted();
         const sortLabel = dir === "asc" ? labels.sortDescending : labels.sortAscending;
@@ -901,34 +918,136 @@ function useColumnVisibility(storageKey, initial = {}) {
   );
   return [visibility, update];
 }
-function TablePagination({ page, pageSize, total, pageSizeOptions = [10, 20, 50, 100], onPageChange, onPageSizeChange, labels, className }) {
-  const pageCount = Math.max(1, Math.ceil(total / pageSize));
+function getVisiblePages(currentPage, totalPages) {
+  if (totalPages <= 5) {
+    return Array.from({ length: totalPages }, (_, i) => i + 1);
+  }
+  const pagesToShow = /* @__PURE__ */ new Set([
+    1,
+    2,
+    totalPages - 1,
+    totalPages,
+    currentPage - 1,
+    currentPage,
+    currentPage + 1
+  ]);
+  const sorted = Array.from(pagesToShow).filter((p) => p >= 1 && p <= totalPages).sort((a, b) => a - b);
+  const visible = [];
+  let last = 0;
+  for (const p of sorted) {
+    if (last !== 0 && p > last + 1) visible.push("...");
+    visible.push(p);
+    last = p;
+  }
+  return visible;
+}
+function TablePagination({
+  page,
+  pageSize,
+  total,
+  pageSizeOptions = [10, 20, 50, 100],
+  onPageChange,
+  onPageSizeChange,
+  labels,
+  className
+}) {
+  const [jumpInput, setJumpInput] = React13.useState("");
+  const pageCount = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const nav = "h-control-sm w-control-sm p-0 [&_svg]:size-4";
+  const visiblePages = React13.useMemo(() => getVisiblePages(page, pageCount), [page, pageCount]);
+  const sizeOptions = React13.useMemo(
+    () => pageSizeOptions.includes(pageSize) ? pageSizeOptions : [...pageSizeOptions, pageSize].sort((a, b) => a - b),
+    [pageSizeOptions, pageSize]
+  );
+  const handleJump = (e) => {
+    e.preventDefault();
+    const target = Number.parseInt(jumpInput, 10);
+    if (!Number.isNaN(target) && target >= 1 && target <= pageCount && target !== page) {
+      onPageChange(target);
+    }
+    setJumpInput("");
+  };
+  const navBtn = "h-control-sm w-control-sm border-border bg-table-header p-0 text-muted-foreground hover:bg-surface-muted hover:text-foreground [&_svg]:size-4";
+  const pageBtn = "h-control-sm min-w-control-sm px-2 text-small tabular-nums";
   return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center justify-between gap-3 font-sans text-small text-muted-foreground", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-4", children: [
-      /* @__PURE__ */ jsx("span", { children: labels.showing(from, to, total) }),
-      /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-2", children: [
-        /* @__PURE__ */ jsx("span", { children: labels.perPage }),
+    /* @__PURE__ */ jsx("span", { children: labels.showing(from, to, total) }),
+    /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-2.5", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
         /* @__PURE__ */ jsx(
-          Select,
+          Button,
           {
-            "aria-label": labels.perPage,
-            value: String(pageSize),
-            onValueChange: (v) => onPageSizeChange(Number(v)),
-            options: pageSizeOptions.map((n) => ({ value: String(n), label: String(n) })),
-            className: "h-control-sm w-20 text-small"
+            type: "button",
+            variant: "outline",
+            "aria-label": labels.previous,
+            disabled: page <= 1,
+            onClick: () => onPageChange(page - 1),
+            className: navBtn,
+            children: /* @__PURE__ */ jsx(ChevronLeft, { "aria-hidden": "true" })
+          }
+        ),
+        visiblePages.map(
+          (p, index) => p === "..." ? /* @__PURE__ */ jsx("span", { className: "inline-flex h-control-sm min-w-6 items-center justify-center text-small text-muted-foreground select-none", children: "..." }, `ellipsis-${index}`) : /* @__PURE__ */ jsx(
+            Button,
+            {
+              type: "button",
+              variant: p === page ? "primary" : "outline",
+              "aria-current": p === page ? "page" : void 0,
+              "aria-label": `Page ${p}`,
+              onClick: () => {
+                if (p !== page) onPageChange(p);
+              },
+              className: cn(
+                pageBtn,
+                p !== page && "border-border bg-table-header text-foreground/80 hover:bg-surface-muted hover:text-foreground"
+              ),
+              children: p
+            },
+            p
+          )
+        ),
+        /* @__PURE__ */ jsx(
+          Button,
+          {
+            type: "button",
+            variant: "outline",
+            "aria-label": labels.next,
+            disabled: page >= pageCount,
+            onClick: () => onPageChange(page + 1),
+            className: navBtn,
+            children: /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": "true" })
           }
         )
-      ] })
-    ] }),
-    /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1", children: [
-      /* @__PURE__ */ jsx(Button, { variant: "outline", "aria-label": labels.first, disabled: page <= 1, onClick: () => onPageChange(1), className: nav, children: /* @__PURE__ */ jsx(ChevronsLeft, { "aria-hidden": "true" }) }),
-      /* @__PURE__ */ jsx(Button, { variant: "outline", "aria-label": labels.previous, disabled: page <= 1, onClick: () => onPageChange(page - 1), className: nav, children: /* @__PURE__ */ jsx(ChevronLeft, { "aria-hidden": "true" }) }),
-      /* @__PURE__ */ jsx("span", { className: "inline-flex h-control-sm min-w-control-sm items-center justify-center rounded-control bg-brand px-2 text-small font-semibold tabular-nums text-white", children: page }),
-      /* @__PURE__ */ jsx(Button, { variant: "outline", "aria-label": labels.next, disabled: page >= pageCount, onClick: () => onPageChange(page + 1), className: nav, children: /* @__PURE__ */ jsx(ChevronRight, { "aria-hidden": "true" }) }),
-      /* @__PURE__ */ jsx(Button, { variant: "outline", "aria-label": labels.last, disabled: page >= pageCount, onClick: () => onPageChange(pageCount), className: nav, children: /* @__PURE__ */ jsx(ChevronsRight, { "aria-hidden": "true" }) })
+      ] }),
+      /* @__PURE__ */ jsxs("form", { onSubmit: handleJump, className: "flex items-center gap-1.5", children: [
+        /* @__PURE__ */ jsx(
+          "input",
+          {
+            type: "number",
+            min: 1,
+            max: pageCount,
+            value: jumpInput,
+            onChange: (e) => setJumpInput(e.target.value),
+            placeholder: `1-${pageCount}`,
+            "aria-label": labels.jumpToPage ?? "Jump to page",
+            className: "h-control-sm w-16 rounded-control border border-border bg-surface px-2 text-center font-sans text-small tabular-nums text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-table-header"
+          }
+        ),
+        /* @__PURE__ */ jsx(Button, { type: "submit", variant: "primary", size: "sm", className: "h-control-sm px-3.5", children: labels.go ?? "Go" })
+      ] }),
+      /* @__PURE__ */ jsx(
+        Select,
+        {
+          "aria-label": labels.perPage ?? "Per page",
+          value: String(pageSize),
+          onValueChange: (v) => onPageSizeChange(Number(v)),
+          options: sizeOptions.map((n) => ({
+            value: String(n),
+            label: labels.perPageOption ? labels.perPageOption(n) : `${n}/Page`
+          })),
+          className: "h-control-sm w-28 border-border bg-surface text-small dark:bg-table-header"
+        }
+      )
     ] })
   ] });
 }
@@ -2321,6 +2440,6 @@ function SettingsLayout({ nav, children, className }) {
   ] });
 }
 
-export { ActionRow, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, AppShell, AuthLayout, Avatar, Badge, Breadcrumb, BulkActionBar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, ColumnVisibilityMenu, ConfirmDialog, ContactCard, DataTable, DatePicker, DateRangePicker, DetailCard, DetailField, DetailGrid, DetailHeader, DetailPage, DetailRail, DetailSection, DetailSheet, DetailStack, DetailTabs, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DocumentPreviewFrame, DocumentReader, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Ellipsis, EmptyState, ErrorState, Field, FileUpload, FilterBar, FormSection, IconButton, Input, LanguageSwitcher, NoticeBanner, NotificationBellButton, PageContainer, PageHeader, Pagination, PasswordInput, Popover, PopoverClose, PopoverContent, PopoverTrigger, Progress, ProgressCard, QuickAction, QuickActionGrid, RadioGroup, RadioGroupItem, RailRow, RailRows, RailSection, ReadinessChecklist, RowActions, SearchInput, SearchableSelect, SectionCard, SegmentedControl, Select, Separator2 as Separator, SettingsLayout, Sheet, SheetClose, SheetContent, SheetTrigger, Sidebar, Skeleton, Spinner, StatCard, StatusActionCallout, StatusBadge, StepWizard, Stepper, Switch, Table, TableBody, TableCaption, TableCell, TableFooter, TableHead, TableHeader, TablePagination, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, Timeline, Toaster, Tooltip, TooltipProvider, Topbar, TopbarSearch, UserMenu, ViewModeSwitcher, badgeVariants, buttonVariants, cn, textVariants, useColumnVisibility };
+export { ActionRow, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, AppShell, AuthLayout, Avatar, Badge, Breadcrumb, BulkActionBar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, ColumnVisibilityMenu, ConfirmDialog, ContactCard, DataTable, DatePicker, DateRangePicker, DetailCard, DetailField, DetailGrid, DetailHeader, DetailPage, DetailRail, DetailSection, DetailSheet, DetailStack, DetailTabs, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DocumentPreviewFrame, DocumentReader, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Ellipsis, EmptyState, ErrorState, Field, FileUpload, FilterBar, FormSection, IconButton, Input, LanguageSwitcher, NoticeBanner, NotificationBellButton, PageContainer, PageHeader, Pagination, PasswordInput, Popover, PopoverClose, PopoverContent, PopoverTrigger, Progress, ProgressCard, QuickAction, QuickActionGrid, RadioGroup, RadioGroupItem, RailRow, RailRows, RailSection, ReadinessChecklist, RowActions, SearchInput, SearchableSelect, SectionCard, SegmentedControl, Select, Separator2 as Separator, SettingsLayout, Sheet, SheetClose, SheetContent, SheetTrigger, Sidebar, Skeleton, Spinner, StatCard, StatusActionCallout, StatusBadge, StepWizard, Stepper, Switch, Table, TableBody, TableCaption, TableCard, TableCell, TableFooter, TableHead, TableHeader, TablePagination, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, Timeline, Toaster, Tooltip, TooltipProvider, Topbar, TopbarSearch, UserMenu, ViewModeSwitcher, badgeVariants, buttonVariants, cn, textVariants, useColumnVisibility };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

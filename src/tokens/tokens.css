@@ -19,6 +19,7 @@
   --ui-background: 248 250 252;   /* #F8FAFC, page canvas (live main) */
   --ui-surface: 255 255 255;      /* #FFFFFF, cards, tables, inputs, dialogs */
   --ui-surface-muted: 241 245 249;/* #F1F5F9, table footer, hover, disabled */
+  --ui-table-header: 248 250 252; /* #F8FAFC, live mojaboard light table header */
 
   /* Text */
   --ui-foreground: 17 24 39;      /* #111827 */
@@ -109,6 +110,7 @@
   --ui-background: 33 37 41;      /* #212529 */
   --ui-surface: 42 46 50;         /* #2A2E32 */
   --ui-surface-muted: 52 58 64;   /* #343A40 */
+  --ui-table-header: 33 37 41;    /* #212529, live mojaboard dark table header */
 
   --ui-foreground: 255 255 255;
   --ui-muted-foreground: 158 163 174; /* #9EA3AE */
