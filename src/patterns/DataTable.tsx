@@ -103,7 +103,7 @@ export function DataTable<T>({
                   const dir = header.column.getIsSorted();
                   const sortLabel = dir === "asc" ? labels.sortDescending : labels.sortAscending;
                   return (
-                    <th key={header.id} className={cn("h-10 whitespace-nowrap px-4 text-left text-caption font-semibold uppercase tracking-wider text-muted-foreground", cellMeta(header.column.columnDef.meta, "head"))}>
+                    <th key={header.id} className={cn("whitespace-nowrap p-2 text-left text-small font-semibold uppercase tracking-wider text-muted-foreground", cellMeta(header.column.columnDef.meta, "head"))}>
                       {header.isPlaceholder ? null : sortable ? (
                         <button
                           type="button"
@@ -128,7 +128,7 @@ export function DataTable<T>({
               Array.from({ length: loadingRows }).map((_, i) => (
                 <tr key={`sk-${i}`} className="border-t border-border">
                   {Array.from({ length: colCount }).map((__, j) => (
-                    <td key={j} className="px-4 py-3">
+                    <td key={j} className="px-2 py-1.5">
                       <Skeleton className="h-4 w-full" />
                     </td>
                   ))}
@@ -144,7 +144,7 @@ export function DataTable<T>({
               rows.map((row) => (
                 <tr key={row.id} className="group border-t border-border hover:bg-surface-muted">
                   {row.getVisibleCells().map((cell) => (
-                    <td key={cell.id} className={cn("px-4 py-3 align-middle text-foreground", cellMeta(cell.column.columnDef.meta, "cell"))}>
+                    <td key={cell.id} className={cn("px-2 py-1.5 align-middle text-foreground", cellMeta(cell.column.columnDef.meta, "cell"))}>
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </td>
                   ))}

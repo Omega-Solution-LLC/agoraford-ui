@@ -111,6 +111,7 @@ Four values. This is the only radius scale allowed.
 | `rounded-control` (also `rounded-md`) | 6px | Buttons, inputs, selects, tabs, icon buttons |
 | `rounded-card` (also `rounded-lg`, `rounded-xl`, `rounded-2xl`, `rounded-3xl`) | 8px | Cards, tables, panels, dialogs, popovers |
 | `rounded-panel` | 8px | Auth panels and similar full panels |
+| `rounded-page` | 16px | The outer page card only |
 | `rounded-pill` (also `rounded-full`) | 9999px | Badges, avatars, switches, progress bars |
 
 `rounded-none` is also available. Raw radii such as `rounded-[5px]` are not allowed.

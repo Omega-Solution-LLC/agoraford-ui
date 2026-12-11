@@ -8,6 +8,8 @@ import { extendTailwindMerge } from "tailwind-merge";
 const twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
+      // Without this, rounded-card cannot override rounded-control and CSS order decides.
+      rounded: [{ rounded: ["control", "card", "panel", "page", "pill"] }],
       "font-size": [{ text: ["title", "section", "subtitle", "body", "control", "small", "caption"] }],
     },
   },

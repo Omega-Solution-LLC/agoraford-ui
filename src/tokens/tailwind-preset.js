@@ -24,6 +24,7 @@ export default {
       control: "var(--ui-radius-control)",
       card: "var(--ui-radius-card)",
       panel: "var(--ui-radius-panel)",
+      page: "var(--ui-radius-page)",
       pill: "var(--ui-radius-pill)",
       full: "var(--ui-radius-pill)",
     },

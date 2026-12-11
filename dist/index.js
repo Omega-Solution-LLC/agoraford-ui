@@ -28,6 +28,8 @@ import { DayPicker } from 'react-day-picker';
 var twMerge = extendTailwindMerge({
   extend: {
     classGroups: {
+      // Without this, rounded-card cannot override rounded-control and CSS order decides.
+      rounded: [{ rounded: ["control", "card", "panel", "page", "pill"] }],
       "font-size": [{ text: ["title", "section", "subtitle", "body", "control", "small", "caption"] }]
     }
   }
@@ -43,11 +45,11 @@ var buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand font-semibold text-white hover:bg-brand-hover",
+        primary: "bg-brand font-bold text-white hover:bg-brand-hover",
         secondary: "bg-brand-soft font-medium text-brand hover:bg-brand/20",
-        outline: "border border-border-strong bg-surface font-medium text-foreground hover:bg-surface-muted",
+        outline: "border border-border-strong bg-surface font-bold text-foreground hover:bg-surface-muted",
         ghost: "font-medium text-foreground hover:bg-surface-muted",
-        danger: "bg-danger font-semibold text-white hover:bg-danger/90",
+        danger: "bg-danger font-bold text-white hover:bg-danger/90",
         link: "font-medium text-brand underline-offset-4 hover:underline"
       },
       size: {
@@ -269,8 +271,8 @@ var badgeVariants = cva(
 function Badge({ className, tone, ...props }) {
   return /* @__PURE__ */ jsx("span", { className: cn(badgeVariants({ tone }), className), ...props });
 }
-function StatusBadge({ tone, label, ...props }) {
-  return /* @__PURE__ */ jsx(Badge, { tone, ...props, children: label });
+function StatusBadge({ tone, label, className, ...props }) {
+  return /* @__PURE__ */ jsx(Badge, { tone, className: cn("border-0 px-3 py-1 text-body", className), ...props, children: label });
 }
 var sizeClass = { sm: "size-6 text-caption", md: "size-8 text-small", lg: "size-10 text-body" };
 function initials(name) {
@@ -595,7 +597,7 @@ var TableHeader = React13.forwardRef(
     {
       ref,
       className: cn(
-        "border-b border-border bg-table-header font-sans text-caption font-semibold uppercase tracking-wider text-muted-foreground select-none",
+        "border-b border-border bg-table-header font-sans text-small font-semibold uppercase tracking-wider text-muted-foreground select-none",
         className
       ),
       ...props
@@ -623,11 +625,11 @@ var TableRow = React13.forwardRef(
 );
 TableRow.displayName = "TableRow";
 var TableHead = React13.forwardRef(
-  ({ className, ...props }, ref) => /* @__PURE__ */ jsx("th", { ref, scope: "col", className: cn("h-10 px-4 py-2 align-middle whitespace-nowrap", className), ...props })
+  ({ className, ...props }, ref) => /* @__PURE__ */ jsx("th", { ref, scope: "col", className: cn("p-2 align-middle whitespace-nowrap", className), ...props })
 );
 TableHead.displayName = "TableHead";
 var TableCell = React13.forwardRef(
-  ({ className, ...props }, ref) => /* @__PURE__ */ jsx("td", { ref, className: cn("px-4 py-3 align-middle", className), ...props })
+  ({ className, ...props }, ref) => /* @__PURE__ */ jsx("td", { ref, className: cn("px-2 py-1.5 align-middle", className), ...props })
 );
 TableCell.displayName = "TableCell";
 var TableCaption = React13.forwardRef(
@@ -810,7 +812,7 @@ function DataTable({
         const sortable = header.column.getCanSort();
         const dir = header.column.getIsSorted();
         const sortLabel = dir === "asc" ? labels.sortDescending : labels.sortAscending;
-        return /* @__PURE__ */ jsx("th", { className: cn("h-10 whitespace-nowrap px-4 text-left text-caption font-semibold uppercase tracking-wider text-muted-foreground", cellMeta(header.column.columnDef.meta, "head")), children: header.isPlaceholder ? null : sortable ? /* @__PURE__ */ jsxs(
+        return /* @__PURE__ */ jsx("th", { className: cn("whitespace-nowrap p-2 text-left text-small font-semibold uppercase tracking-wider text-muted-foreground", cellMeta(header.column.columnDef.meta, "head")), children: header.isPlaceholder ? null : sortable ? /* @__PURE__ */ jsxs(
           "button",
           {
             type: "button",
@@ -824,7 +826,7 @@ function DataTable({
           }
         ) : flexRender(header.column.columnDef.header, header.getContext()) }, header.id);
       }) }, hg.id)) }),
-      /* @__PURE__ */ jsx("tbody", { children: loading ? Array.from({ length: loadingRows }).map((_, i) => /* @__PURE__ */ jsx("tr", { className: "border-t border-border", children: Array.from({ length: colCount }).map((__, j) => /* @__PURE__ */ jsx("td", { className: "px-4 py-3", children: /* @__PURE__ */ jsx(Skeleton, { className: "h-4 w-full" }) }, j)) }, `sk-${i}`)) : rows.length === 0 ? /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", { colSpan: colCount, className: "px-4 py-10 text-center text-muted-foreground", children: emptyState ?? labels.empty }) }) : rows.map((row) => /* @__PURE__ */ jsx("tr", { className: "group border-t border-border hover:bg-surface-muted", children: row.getVisibleCells().map((cell) => /* @__PURE__ */ jsx("td", { className: cn("px-4 py-3 align-middle text-foreground", cellMeta(cell.column.columnDef.meta, "cell")), children: flexRender(cell.column.columnDef.cell, cell.getContext()) }, cell.id)) }, row.id)) })
+      /* @__PURE__ */ jsx("tbody", { children: loading ? Array.from({ length: loadingRows }).map((_, i) => /* @__PURE__ */ jsx("tr", { className: "border-t border-border", children: Array.from({ length: colCount }).map((__, j) => /* @__PURE__ */ jsx("td", { className: "px-2 py-1.5", children: /* @__PURE__ */ jsx(Skeleton, { className: "h-4 w-full" }) }, j)) }, `sk-${i}`)) : rows.length === 0 ? /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", { colSpan: colCount, className: "px-4 py-10 text-center text-muted-foreground", children: emptyState ?? labels.empty }) }) : rows.map((row) => /* @__PURE__ */ jsx("tr", { className: "group border-t border-border hover:bg-surface-muted", children: row.getVisibleCells().map((cell) => /* @__PURE__ */ jsx("td", { className: cn("px-2 py-1.5 align-middle text-foreground", cellMeta(cell.column.columnDef.meta, "cell")), children: flexRender(cell.column.columnDef.cell, cell.getContext()) }, cell.id)) }, row.id)) })
     ] }) }),
     footer ? /* @__PURE__ */ jsx("div", { children: footer }) : null
   ] });
@@ -1079,7 +1081,7 @@ function SearchInput({ value, onValueChange, label, debounceMs = 300, clearLabel
         placeholder: label,
         value: draft,
         onChange: (e) => emit(e.target.value),
-        className: "pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden",
+        className: "rounded-card pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden",
         ...props
       }
     ),
@@ -1098,7 +1100,7 @@ function SearchInput({ value, onValueChange, label, debounceMs = 300, clearLabel
   ] });
 }
 function FilterBar({ search, filters, actions, hasActiveFilters, onClear, clearLabel = "Clear all", className }) {
-  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center gap-2", className), children: [
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center gap-2 [&_[role=combobox]]:rounded-card", className), children: [
     search,
     filters,
     hasActiveFilters && onClear ? /* @__PURE__ */ jsx(Button, { variant: "link", size: "sm", onClick: onClear, children: clearLabel }) : null,
@@ -1417,7 +1419,7 @@ function DetailPage({ header, notice, children, aside, className }) {
   ] });
 }
 function DetailHeader({ title, icon, badges, actions, onBack, backLabel = "Back", className }) {
-  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-center justify-between gap-4 rounded-card bg-brand p-4 text-white md:p-6 dark:border dark:border-border dark:bg-surface", className), children: [
+  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-center justify-between gap-4 bg-brand p-6 text-white dark:border dark:border-border dark:bg-surface", className), children: [
     /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-0", children: [
       onBack ? /* @__PURE__ */ jsx(
         "button",
@@ -1486,7 +1488,7 @@ function DetailField({ label, children, empty = "\u2014", className }) {
   const hasValue = children !== void 0 && children !== null && children !== "" && children !== false;
   return /* @__PURE__ */ jsxs("div", { className: cn("flex min-w-0 flex-col gap-1", className), children: [
     /* @__PURE__ */ jsx("dt", { className: "font-sans text-small font-medium text-muted-foreground", children: label }),
-    /* @__PURE__ */ jsx("dd", { className: "min-w-0 break-words font-sans text-body font-medium text-foreground", children: hasValue ? children : /* @__PURE__ */ jsx("span", { className: "font-normal text-muted-foreground", children: empty }) })
+    /* @__PURE__ */ jsx("dd", { className: "min-w-0 break-words font-sans text-body font-normal text-foreground", children: hasValue ? children : /* @__PURE__ */ jsx("span", { className: "font-normal text-muted-foreground", children: empty }) })
   ] });
 }
 function ContactCard({ role, name, email, vacantText = "Vacant", className }) {
@@ -2228,8 +2230,8 @@ function ViewModeSwitcher({
 function Badge2({ count }) {
   return /* @__PURE__ */ jsx("span", { className: "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill bg-danger px-1.5 font-sans text-caption font-semibold leading-none text-white", children: count > 99 ? "99+" : count });
 }
-var linkBase = "mx-2 flex w-[calc(100%-1rem)] items-center justify-between gap-3 rounded-control px-3 py-2 font-sans text-body font-normal leading-5 text-sidebar-item/90 transition-colors hover:bg-sidebar-active hover:text-sidebar-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-[17px] [&_svg]:shrink-0";
-var linkActive = "bg-sidebar-active text-sidebar-item";
+var linkBase = "mx-2 flex w-[calc(100%-1rem)] items-center justify-between gap-3 rounded-control border border-transparent px-3 py-2 font-sans text-body font-normal leading-5 text-sidebar-item/90 transition-colors hover:bg-sidebar-active hover:text-sidebar-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-[17px] [&_svg]:shrink-0";
+var linkActive = "bg-sidebar-active font-semibold text-sidebar-item";
 function defaultLink({ href, className, children, ...rest }) {
   return /* @__PURE__ */ jsx("a", { href, className, ...rest, children });
 }
@@ -2415,7 +2417,7 @@ function AppShell({ sidebar, topbar, breadcrumb, contentSurface = "card", menuLa
       ),
       /* @__PURE__ */ jsxs("main", { className: "min-h-0 flex-1 overflow-y-auto p-4 md:p-6", children: [
         breadcrumb ? /* @__PURE__ */ jsx("div", { className: "mb-3", children: breadcrumb }) : null,
-        contentSurface === "card" ? /* @__PURE__ */ jsx("div", { className: "rounded-card border border-border bg-surface p-4 shadow-card md:p-6", children }) : children
+        contentSurface === "card" ? /* @__PURE__ */ jsx("div", { className: "rounded-page border border-border bg-surface p-5 shadow-card", children }) : children
       ] })
     ] })
   ] }) });
@@ -2424,7 +2426,7 @@ function PageContainer({ children, breadcrumb, surface = "card", width = "full",
   const max = { md: "max-w-3xl", lg: "max-w-5xl", xl: "max-w-7xl", full: "max-w-none" }[width];
   return /* @__PURE__ */ jsxs("div", { className: cn("mx-auto flex w-full flex-col gap-3", max, className), children: [
     breadcrumb,
-    surface === "card" ? /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-6 rounded-card border border-border bg-surface p-4 shadow-card md:p-6", children }) : /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-6", children })
+    surface === "card" ? /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-6 rounded-page border border-border bg-surface p-5 shadow-card", children }) : /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-6", children })
   ] });
 }
 function AuthLayout({ brand, children, className }) {

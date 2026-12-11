@@ -49,7 +49,7 @@ export function SearchInput({ value, onValueChange, label, debounceMs = 300, cle
         placeholder={label}
         value={draft}
         onChange={(e) => emit(e.target.value)}
-        className="pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
+        className="rounded-card pl-9 pr-9 [&::-webkit-search-cancel-button]:hidden"
         {...props}
       />
       {draft ? (
@@ -85,7 +85,7 @@ export interface FilterBarProps {
 /** Search, filters, actions and clear-all in one row. Wraps on narrow screens. */
 export function FilterBar({ search, filters, actions, hasActiveFilters, onClear, clearLabel = "Clear all", className }: FilterBarProps) {
   return (
-    <div className={cn("flex flex-wrap items-center gap-2", className)}>
+    <div className={cn("flex flex-wrap items-center gap-2 [&_[role=combobox]]:rounded-card", className)}>
       {search}
       {filters}
       {hasActiveFilters && onClear ? (

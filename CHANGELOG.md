@@ -2,6 +2,19 @@
 
 All notable changes to `@agoraford/ui`. Apps pin an exact tag, never a branch.
 
+## 0.10.0
+
+Visual parity with live MojaBoard. No API changes; every app that upgrades will look different.
+
+- New: `--ui-radius-page` (16px) / `rounded-page`. `AppShell` and `PageContainer` content cards use it, with 20px padding.
+- Changed: `primary`, `outline` and `danger` buttons are bold (700).
+- Changed: the active `Sidebar` item is semibold; items are 38px high.
+- Changed: `Table` and `DataTable` are compact: header 12px text with 8px padding, cells `6px 8px`.
+- Changed: `StatusBadge` is a 28px borderless pill with 14px text. `Badge` is unchanged.
+- Changed: `SearchInput`, and selects inside `FilterBar`, use the 8px card radius.
+- Changed: `DetailHeader` has square corners and 24px padding; detail field values are regular weight.
+- Fixed: `cn()` now resolves conflicts between the token radius classes (`rounded-control`, `rounded-card`, ...).
+
 ## 0.9.0
 
 - New: `TableCard` primitive (`rounded-card border border-border bg-surface overflow-hidden`), matching live MojaBoard table containers even when nested inside an outer page surface card.

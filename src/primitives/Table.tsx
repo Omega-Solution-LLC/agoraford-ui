@@ -51,7 +51,7 @@ export const TableHeader = React.forwardRef<HTMLTableSectionElement, React.HTMLA
     <thead
       ref={ref}
       className={cn(
-        "border-b border-border bg-table-header font-sans text-caption font-semibold uppercase tracking-wider text-muted-foreground select-none",
+        "border-b border-border bg-table-header font-sans text-small font-semibold uppercase tracking-wider text-muted-foreground select-none",
         className,
       )}
       {...props}
@@ -87,14 +87,14 @@ TableRow.displayName = "TableRow";
 
 export const TableHead = React.forwardRef<HTMLTableCellElement, React.ThHTMLAttributes<HTMLTableCellElement>>(
   ({ className, ...props }, ref) => (
-    <th ref={ref} scope="col" className={cn("h-10 px-4 py-2 align-middle whitespace-nowrap", className)} {...props} />
+    <th ref={ref} scope="col" className={cn("p-2 align-middle whitespace-nowrap", className)} {...props} />
   ),
 );
 TableHead.displayName = "TableHead";
 
 export const TableCell = React.forwardRef<HTMLTableCellElement, React.TdHTMLAttributes<HTMLTableCellElement>>(
   ({ className, ...props }, ref) => (
-    <td ref={ref} className={cn("px-4 py-3 align-middle", className)} {...props} />
+    <td ref={ref} className={cn("px-2 py-1.5 align-middle", className)} {...props} />
   ),
 );
 TableCell.displayName = "TableCell";

@@ -110,7 +110,7 @@ interface StatusBadgeProps extends Omit<BadgeProps, "tone"> {
     label: React.ReactNode;
 }
 /** Status pill (for example Open, Closed, Overdue). Text only: no leading dot or icon by default. */
-declare function StatusBadge({ tone, label, ...props }: StatusBadgeProps): React$1.JSX.Element;
+declare function StatusBadge({ tone, label, className, ...props }: StatusBadgeProps): React$1.JSX.Element;
 
 interface AvatarProps extends React$1.ComponentPropsWithoutRef<typeof AvatarPrimitive.Root> {
     src?: string;

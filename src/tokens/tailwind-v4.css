@@ -88,6 +88,7 @@
   --radius-control: var(--ui-radius-control);
   --radius-card: var(--ui-radius-card);
   --radius-panel: var(--ui-radius-panel);
+  --radius-page: var(--ui-radius-page);
   --radius-pill: var(--ui-radius-pill);
   --radius-full: var(--ui-radius-pill);
 

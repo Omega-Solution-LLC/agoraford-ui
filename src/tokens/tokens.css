@@ -60,11 +60,13 @@
 
   /* Radius scale. The only radii allowed in any app. Matches live mojaboard.
      xs: chips, kbd, inner highlights. control: buttons, inputs, selects, tabs.
-     card: cards, tables, panels, dialogs, popovers. pill: badges, avatars, toggles, progress bars. */
+     card: cards, tables, panels, dialogs, popovers, toolbar search and filters.
+     page: the outer page card. pill: badges, avatars, toggles, progress bars. */
   --ui-radius-xs: 4px;
   --ui-radius-control: 6px;
   --ui-radius-card: 8px;
   --ui-radius-panel: 8px;
+  --ui-radius-page: 16px;         /* the outer page card only (live) */
   --ui-radius-pill: 9999px;
 
   /* Control heights (unverified: blueprint values, check live) */

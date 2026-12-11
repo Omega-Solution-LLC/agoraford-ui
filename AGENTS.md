@@ -10,5 +10,5 @@ Read `docs/BLUEPRINT.md` first and follow it phase by phase.
 6. Every component needs a Storybook story covering all states, light and dark.
 7. **Page shell layout standard (MojaBoard parity):** Every authenticated app page inside `AppShell` MUST render:
    - A `Breadcrumb` bar above the main content card showing the navigation trail and an inline `backAction` (`Back to <Previous Page>`) when navigating from another page, with clickable parent links and back action styled in `text-brand`.
-   - The page content wrapped inside a white surface card (`bg-surface rounded-card border border-border p-4 md:p-6 shadow-card`) over the `bg-background` canvas (`AppShell` `contentSurface="card"` / `PageContainer` `surface="card"`).
+   - The page content wrapped inside a white surface card (`bg-surface rounded-page border border-border p-5 shadow-card`) over the `bg-background` canvas (`AppShell` `contentSurface="card"` / `PageContainer` `surface="card"`).
 8. Report ambiguities in `docs/MIGRATION.md` instead of guessing.

@@ -67,7 +67,7 @@ export function AppShell({ sidebar, topbar, breadcrumb, contentSurface = "card",
           <main className="min-h-0 flex-1 overflow-y-auto p-4 md:p-6">
             {breadcrumb ? <div className="mb-3">{breadcrumb}</div> : null}
             {contentSurface === "card" ? (
-              <div className="rounded-card border border-border bg-surface p-4 shadow-card md:p-6">{children}</div>
+              <div className="rounded-page border border-border bg-surface p-5 shadow-card">{children}</div>
             ) : (
               children
             )}
@@ -96,7 +96,7 @@ export function PageContainer({ children, breadcrumb, surface = "card", width = 
     <div className={cn("mx-auto flex w-full flex-col gap-3", max, className)}>
       {breadcrumb}
       {surface === "card" ? (
-        <div className="flex flex-col gap-6 rounded-card border border-border bg-surface p-4 shadow-card md:p-6">{children}</div>
+        <div className="flex flex-col gap-6 rounded-page border border-border bg-surface p-5 shadow-card">{children}</div>
       ) : (
         <div className="flex flex-col gap-6">{children}</div>
       )}

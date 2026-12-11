@@ -60,8 +60,8 @@ export interface SidebarProps {
 }
 
 const linkBase =
-  "mx-2 flex w-[calc(100%-1rem)] items-center justify-between gap-3 rounded-control px-3 py-2 font-sans text-body font-normal leading-5 text-sidebar-item/90 transition-colors hover:bg-sidebar-active hover:text-sidebar-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-[17px] [&_svg]:shrink-0";
-const linkActive = "bg-sidebar-active text-sidebar-item";
+  "mx-2 flex w-[calc(100%-1rem)] items-center justify-between gap-3 rounded-control border border-transparent px-3 py-2 font-sans text-body font-normal leading-5 text-sidebar-item/90 transition-colors hover:bg-sidebar-active hover:text-sidebar-item focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand [&_svg]:size-[17px] [&_svg]:shrink-0";
+const linkActive = "bg-sidebar-active font-semibold text-sidebar-item";
 
 export interface LinkProps {
   href: string;
