@@ -129,6 +129,22 @@ export { DatePicker, DateRangePicker, FileUpload, Stepper, StepWizard, type Date
 export { SearchableSelect, type SearchableSelectProps } from "./patterns/SearchableSelect";
 export { BulkActionBar, type BulkActionBarProps } from "./patterns/BulkActionBar";
 export { ViewModeSwitcher, type ViewModeSwitcherProps, type ViewModeSwitcherOption } from "./patterns/ViewModeSwitcher";
+export {
+  SettingsNavItem,
+  SettingsPageHeader,
+  SettingsStatusBanner,
+  SettingsGroupList,
+  SettingsSection,
+  SettingsSwitchRow,
+  SettingsFooter,
+  type SettingsNavItemProps,
+  type SettingsPageHeaderProps,
+  type SettingsStatusBannerProps,
+  type SettingsGroupListProps,
+  type SettingsSectionProps,
+  type SettingsSwitchRowProps,
+  type SettingsFooterProps,
+} from "./patterns/Settings";
 
 // Layouts
 export { Sidebar, type SidebarProps, type SidebarNavItem, type SidebarSection, type LinkProps } from "./layouts/Sidebar";

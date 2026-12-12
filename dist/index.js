@@ -1,10 +1,10 @@
 "use client";
-import * as React13 from 'react';
+import * as React17 from 'react';
 import { Slot } from '@radix-ui/react-slot';
 import { cva } from 'class-variance-authority';
 import { clsx } from 'clsx';
 import { extendTailwindMerge } from 'tailwind-merge';
-import { EyeOff, Eye, Check, X, Bell, LoaderCircle, CircleHelp, ChevronDown, ChevronRight, ChevronLeft, MoreHorizontal, ArrowUp, ArrowDown, ArrowUpDown, Columns3, Search, Inbox, AlertTriangle, CircleCheck, Circle, CalendarDays, Upload, Menu, LayoutList, LayoutGrid } from 'lucide-react';
+import { EyeOff, Eye, Check, X, Bell, LoaderCircle, CircleHelp, ChevronDown, ChevronRight, ChevronLeft, MoreHorizontal, ArrowUp, ArrowDown, ArrowUpDown, Grip, Search, Inbox, AlertTriangle, CircleCheck, Circle, CalendarDays, Upload, Menu, LayoutList, LayoutGrid } from 'lucide-react';
 import { jsx, jsxs, Fragment } from 'react/jsx-runtime';
 import * as TooltipPrimitive from '@radix-ui/react-tooltip';
 import * as SelectPrimitive from '@radix-ui/react-select';
@@ -45,11 +45,11 @@ var buttonVariants = cva(
   {
     variants: {
       variant: {
-        primary: "bg-brand font-bold text-white hover:bg-brand-hover",
+        primary: "bg-brand font-semibold text-white hover:bg-brand-hover",
         secondary: "bg-brand-soft font-medium text-brand hover:bg-brand/20",
-        outline: "border border-border-strong bg-surface font-bold text-foreground hover:bg-surface-muted",
+        outline: "border border-border-strong bg-surface font-medium text-foreground hover:bg-surface-muted",
         ghost: "font-medium text-foreground hover:bg-surface-muted",
-        danger: "bg-danger font-bold text-white hover:bg-danger/90",
+        danger: "bg-danger font-semibold text-white hover:bg-danger/90",
         link: "font-medium text-brand underline-offset-4 hover:underline"
       },
       size: {
@@ -62,7 +62,7 @@ var buttonVariants = cva(
     defaultVariants: { variant: "primary", size: "md" }
   }
 );
-var Button = React13.forwardRef(
+var Button = React17.forwardRef(
   ({ className, variant, size, asChild = false, loading = false, disabled, children, ...props }, ref) => {
     const Comp = asChild ? Slot : "button";
     return /* @__PURE__ */ jsx(
@@ -99,7 +99,7 @@ function Tooltip({ content, children, side = "top", delayMs = 300 }) {
     ) })
   ] });
 }
-function Field({ label, labelRight, hint, error, required, htmlFor, className, children }) {
+function Field({ label, labelRight, hint, description, error, required, htmlFor, className, children }) {
   return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-1.5", className), children: [
     label || labelRight ? /* @__PURE__ */ jsxs("div", { className: "flex items-center justify-between gap-2", children: [
       label ? /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
@@ -120,13 +120,13 @@ function Field({ label, labelRight, hint, error, required, htmlFor, className, c
       labelRight ? /* @__PURE__ */ jsx("span", { className: "text-caption text-muted-foreground", children: labelRight }) : null
     ] }) : null,
     children,
-    error ? /* @__PURE__ */ jsx("p", { role: "alert", className: "text-small text-danger", children: error }) : null
+    error ? /* @__PURE__ */ jsx("p", { role: "alert", className: "text-small text-danger", children: error }) : description ? /* @__PURE__ */ jsx("p", { className: "text-small leading-relaxed text-muted-foreground", children: description }) : null
   ] });
 }
 var controlBase = "w-full rounded-control border border-border-strong bg-surface px-3 font-sans text-body font-normal text-foreground placeholder:font-normal placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:cursor-not-allowed disabled:opacity-50 aria-[invalid=true]:border-danger";
-var Input = React13.forwardRef(({ className, type = "text", ...props }, ref) => /* @__PURE__ */ jsx("input", { ref, type, className: cn(controlBase, "h-control-md", className), ...props }));
+var Input = React17.forwardRef(({ className, type = "text", ...props }, ref) => /* @__PURE__ */ jsx("input", { ref, type, className: cn(controlBase, "h-control-md", className), ...props }));
 Input.displayName = "Input";
-var Textarea = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var Textarea = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   "textarea",
   {
     ref,
@@ -135,9 +135,9 @@ var Textarea = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__
   }
 ));
 Textarea.displayName = "Textarea";
-var PasswordInput = React13.forwardRef(
+var PasswordInput = React17.forwardRef(
   ({ className, disabled, toggleLabel, ...props }, ref) => {
-    const [visible, setVisible] = React13.useState(false);
+    const [visible, setVisible] = React17.useState(false);
     const label = visible ? toggleLabel?.hide ?? "Hide password" : toggleLabel?.show ?? "Show password";
     return /* @__PURE__ */ jsxs("div", { className: "relative", children: [
       /* @__PURE__ */ jsx(
@@ -207,7 +207,7 @@ function Select({ options, placeholder, invalid, className, id, "aria-label": ar
     ) })
   ] });
 }
-var Checkbox = React13.forwardRef(
+var Checkbox = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx(
     CheckboxPrimitive.Root,
     {
@@ -222,7 +222,7 @@ var Checkbox = React13.forwardRef(
   )
 );
 Checkbox.displayName = "Checkbox";
-var Switch = React13.forwardRef(
+var Switch = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx(
     SwitchPrimitive.Root,
     {
@@ -237,9 +237,9 @@ var Switch = React13.forwardRef(
   )
 );
 Switch.displayName = "Switch";
-var RadioGroup = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(RadioGroupPrimitive.Root, { ref, className: cn("grid gap-2", className), ...props }));
+var RadioGroup = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(RadioGroupPrimitive.Root, { ref, className: cn("grid gap-2", className), ...props }));
 RadioGroup.displayName = "RadioGroup";
-var RadioGroupItem = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
+var RadioGroupItem = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(
   RadioGroupPrimitive.Item,
   {
     ref,
@@ -309,7 +309,7 @@ var iconButtonVariants = cva(
     defaultVariants: { tone: "inverse" }
   }
 );
-var IconButton = React13.forwardRef(
+var IconButton = React17.forwardRef(
   ({ label, tone, className, children, ...props }, ref) => /* @__PURE__ */ jsx(
     "button",
     {
@@ -327,7 +327,7 @@ IconButton.displayName = "IconButton";
 var Dialog = DialogPrimitive.Root;
 var DialogTrigger = DialogPrimitive.Trigger;
 var DialogClose = DialogPrimitive.Close;
-var DialogContent = React13.forwardRef(({ className, children, closeLabel = "Close", ...props }, ref) => /* @__PURE__ */ jsxs(DialogPrimitive.Portal, { children: [
+var DialogContent = React17.forwardRef(({ className, children, closeLabel = "Close", ...props }, ref) => /* @__PURE__ */ jsxs(DialogPrimitive.Portal, { children: [
   /* @__PURE__ */ jsx(DialogPrimitive.Overlay, { className: "fixed inset-0 z-overlay bg-black/40" }),
   /* @__PURE__ */ jsxs(
     DialogPrimitive.Content,
@@ -359,13 +359,13 @@ function DialogHeader({ className, ...props }) {
 function DialogFooter({ className, ...props }) {
   return /* @__PURE__ */ jsx("div", { className: cn("flex flex-col-reverse gap-2 sm:flex-row sm:justify-end", className), ...props });
 }
-var DialogTitle = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(DialogPrimitive.Title, { ref, className: cn("text-title text-foreground", className), ...props }));
+var DialogTitle = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(DialogPrimitive.Title, { ref, className: cn("text-title text-foreground", className), ...props }));
 DialogTitle.displayName = "DialogTitle";
-var DialogDescription = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(DialogPrimitive.Description, { ref, className: cn("text-subtitle text-muted-foreground", className), ...props }));
+var DialogDescription = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(DialogPrimitive.Description, { ref, className: cn("text-subtitle text-muted-foreground", className), ...props }));
 DialogDescription.displayName = "DialogDescription";
 var AlertDialog = AlertDialogPrimitive.Root;
 var AlertDialogTrigger = AlertDialogPrimitive.Trigger;
-var AlertDialogContent = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxs(AlertDialogPrimitive.Portal, { children: [
+var AlertDialogContent = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsxs(AlertDialogPrimitive.Portal, { children: [
   /* @__PURE__ */ jsx(AlertDialogPrimitive.Overlay, { className: "fixed inset-0 z-overlay bg-black/40" }),
   /* @__PURE__ */ jsx(
     AlertDialogPrimitive.Content,
@@ -387,7 +387,7 @@ var AlertDialogCancel = AlertDialogPrimitive.Cancel;
 var Sheet = DialogPrimitive.Root;
 var SheetTrigger = DialogPrimitive.Trigger;
 var SheetClose = DialogPrimitive.Close;
-var SheetContent = React13.forwardRef(
+var SheetContent = React17.forwardRef(
   ({ side = "left", className, children, closeLabel = "Close", ...props }, ref) => /* @__PURE__ */ jsxs(DialogPrimitive.Portal, { children: [
     /* @__PURE__ */ jsx(DialogPrimitive.Overlay, { className: "fixed inset-0 z-overlay bg-black/40" }),
     /* @__PURE__ */ jsxs(
@@ -418,9 +418,9 @@ var SheetContent = React13.forwardRef(
 SheetContent.displayName = "SheetContent";
 var DropdownMenu = DropdownMenuPrimitive.Root;
 var DropdownMenuTrigger = DropdownMenuPrimitive.Trigger;
-var DropdownMenuSeparator = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(DropdownMenuPrimitive.Separator, { ref, className: cn("my-1 h-px bg-border", className), ...props }));
+var DropdownMenuSeparator = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(DropdownMenuPrimitive.Separator, { ref, className: cn("my-1 h-px bg-border", className), ...props }));
 DropdownMenuSeparator.displayName = "DropdownMenuSeparator";
-var DropdownMenuContent = React13.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(DropdownMenuPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var DropdownMenuContent = React17.forwardRef(({ className, sideOffset = 4, ...props }, ref) => /* @__PURE__ */ jsx(DropdownMenuPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   DropdownMenuPrimitive.Content,
   {
     ref,
@@ -433,7 +433,7 @@ var DropdownMenuContent = React13.forwardRef(({ className, sideOffset = 4, ...pr
   }
 ) }));
 DropdownMenuContent.displayName = "DropdownMenuContent";
-var DropdownMenuItem = React13.forwardRef(({ className, destructive, ...props }, ref) => /* @__PURE__ */ jsx(
+var DropdownMenuItem = React17.forwardRef(({ className, destructive, ...props }, ref) => /* @__PURE__ */ jsx(
   DropdownMenuPrimitive.Item,
   {
     ref,
@@ -449,7 +449,7 @@ DropdownMenuItem.displayName = "DropdownMenuItem";
 var Popover = PopoverPrimitive.Root;
 var PopoverTrigger = PopoverPrimitive.Trigger;
 var PopoverClose = PopoverPrimitive.Close;
-var PopoverContent = React13.forwardRef(({ className, align = "start", sideOffset = 6, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
+var PopoverContent = React17.forwardRef(({ className, align = "start", sideOffset = 6, ...props }, ref) => /* @__PURE__ */ jsx(PopoverPrimitive.Portal, { children: /* @__PURE__ */ jsx(
   PopoverPrimitive.Content,
   {
     ref,
@@ -463,9 +463,9 @@ var PopoverContent = React13.forwardRef(({ className, align = "start", sideOffse
   }
 ) }));
 PopoverContent.displayName = "PopoverContent";
-var TabsVariantContext = React13.createContext("segmented");
+var TabsVariantContext = React17.createContext("segmented");
 var Tabs = TabsPrimitive.Root;
-var TabsList = React13.forwardRef(({ className, variant = "segmented", ...props }, ref) => /* @__PURE__ */ jsx(TabsVariantContext.Provider, { value: variant, children: /* @__PURE__ */ jsx(
+var TabsList = React17.forwardRef(({ className, variant = "segmented", ...props }, ref) => /* @__PURE__ */ jsx(TabsVariantContext.Provider, { value: variant, children: /* @__PURE__ */ jsx(
   TabsPrimitive.List,
   {
     ref,
@@ -477,8 +477,8 @@ var TabsList = React13.forwardRef(({ className, variant = "segmented", ...props 
   }
 ) }));
 TabsList.displayName = "TabsList";
-var TabsTrigger = React13.forwardRef(({ className, icon, count, children, ...props }, ref) => {
-  const variant = React13.useContext(TabsVariantContext);
+var TabsTrigger = React17.forwardRef(({ className, icon, count, children, ...props }, ref) => {
+  const variant = React17.useContext(TabsVariantContext);
   return /* @__PURE__ */ jsxs(
     TabsPrimitive.Trigger,
     {
@@ -506,7 +506,7 @@ var TabsTrigger = React13.forwardRef(({ className, icon, count, children, ...pro
   );
 });
 TabsTrigger.displayName = "TabsTrigger";
-var TabsContent = React13.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(TabsPrimitive.Content, { ref, className: cn("pt-4 focus-visible:outline-none", className), ...props }));
+var TabsContent = React17.forwardRef(({ className, ...props }, ref) => /* @__PURE__ */ jsx(TabsPrimitive.Content, { ref, className: cn("pt-4 focus-visible:outline-none", className), ...props }));
 TabsContent.displayName = "TabsContent";
 function SegmentedControl({
   options,
@@ -563,7 +563,7 @@ function SegmentedControl({
     }
   );
 }
-var TableCard = React13.forwardRef(
+var TableCard = React17.forwardRef(
   ({ className, busy = false, children, ...props }, ref) => /* @__PURE__ */ jsx(
     "div",
     {
@@ -580,7 +580,7 @@ var TableCard = React13.forwardRef(
   )
 );
 TableCard.displayName = "TableCard";
-var Table = React13.forwardRef(
+var Table = React17.forwardRef(
   ({ className, wrapperClassName, ...props }, ref) => /* @__PURE__ */ jsx("div", { className: cn("w-full overflow-x-auto", wrapperClassName), children: /* @__PURE__ */ jsx(
     "table",
     {
@@ -591,7 +591,7 @@ var Table = React13.forwardRef(
   ) })
 );
 Table.displayName = "Table";
-var TableHeader = React13.forwardRef(
+var TableHeader = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx(
     "thead",
     {
@@ -605,15 +605,15 @@ var TableHeader = React13.forwardRef(
   )
 );
 TableHeader.displayName = "TableHeader";
-var TableBody = React13.forwardRef(
+var TableBody = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx("tbody", { ref, className: cn("divide-y divide-border bg-surface font-sans text-body text-foreground", className), ...props })
 );
 TableBody.displayName = "TableBody";
-var TableFooter = React13.forwardRef(
+var TableFooter = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx("tfoot", { ref, className: cn("border-t border-border bg-surface-muted font-medium text-foreground", className), ...props })
 );
 TableFooter.displayName = "TableFooter";
-var TableRow = React13.forwardRef(
+var TableRow = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx(
     "tr",
     {
@@ -624,15 +624,15 @@ var TableRow = React13.forwardRef(
   )
 );
 TableRow.displayName = "TableRow";
-var TableHead = React13.forwardRef(
+var TableHead = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx("th", { ref, scope: "col", className: cn("p-2 align-middle whitespace-nowrap", className), ...props })
 );
 TableHead.displayName = "TableHead";
-var TableCell = React13.forwardRef(
+var TableCell = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx("td", { ref, className: cn("px-2 py-1.5 align-middle", className), ...props })
 );
 TableCell.displayName = "TableCell";
-var TableCaption = React13.forwardRef(
+var TableCaption = React17.forwardRef(
   ({ className, ...props }, ref) => /* @__PURE__ */ jsx("caption", { ref, className: cn("mt-4 text-small text-muted-foreground", className), ...props })
 );
 TableCaption.displayName = "TableCaption";
@@ -647,7 +647,7 @@ var cardVariants = cva("rounded-card border border-border bg-surface text-foregr
   },
   defaultVariants: { padding: "md" }
 });
-var Card = React13.forwardRef(({ className, padding, ...props }, ref) => /* @__PURE__ */ jsx("div", { ref, className: cn(cardVariants({ padding }), className), ...props }));
+var Card = React17.forwardRef(({ className, padding, ...props }, ref) => /* @__PURE__ */ jsx("div", { ref, className: cn(cardVariants({ padding }), className), ...props }));
 Card.displayName = "Card";
 function CardHeader({ className, ...props }) {
   return /* @__PURE__ */ jsx("div", { className: cn("flex flex-col gap-1 pb-4", className), ...props });
@@ -664,7 +664,7 @@ function CardContent({ className, ...props }) {
 function CardFooter({ className, ...props }) {
   return /* @__PURE__ */ jsx("div", { className: cn("flex items-center gap-2 pt-4", className), ...props });
 }
-var Separator2 = React13.forwardRef(({ className, orientation = "horizontal", decorative = true, ...props }, ref) => /* @__PURE__ */ jsx(
+var Separator2 = React17.forwardRef(({ className, orientation = "horizontal", decorative = true, ...props }, ref) => /* @__PURE__ */ jsx(
   SeparatorPrimitive.Root,
   {
     ref,
@@ -791,15 +791,22 @@ function DataTable({
   getRowId,
   columnVisibility,
   onColumnVisibilityChange,
+  columnOrder,
+  onColumnOrderChange,
   className
 }) {
-  const [sorting, setSorting] = React13.useState([]);
+  const [sorting, setSorting] = React17.useState([]);
   const table = useReactTable({
     data,
     columns,
-    state: { sorting, ...columnVisibility ? { columnVisibility } : {} },
+    state: {
+      sorting,
+      ...columnVisibility ? { columnVisibility } : {},
+      ...columnOrder && columnOrder.length > 0 ? { columnOrder } : {}
+    },
     onSortingChange: setSorting,
     onColumnVisibilityChange,
+    onColumnOrderChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getRowId
@@ -845,12 +852,24 @@ function RowActions({ actions, maxInline = 3, moreLabel, className }) {
         "aria-label": a.label,
         disabled: a.disabled,
         onClick: a.onClick,
-        className: cn("h-8 w-8 p-0 [&_svg]:size-4", a.destructive && "text-danger hover:text-danger"),
+        className: cn(
+          "h-8 w-8 p-0 text-gray-400 hover:bg-white hover:text-brand dark:text-muted-foreground dark:hover:bg-surface dark:hover:text-brand [&_svg]:size-4",
+          a.destructive && "text-danger/80 hover:bg-white hover:text-danger dark:text-danger/80 dark:hover:bg-surface dark:hover:text-danger"
+        ),
         children: a.icon
       }
     ) }, a.key)),
     overflow.length > 0 ? /* @__PURE__ */ jsxs(DropdownMenu, { children: [
-      /* @__PURE__ */ jsx(Tooltip, { content: moreLabel, children: /* @__PURE__ */ jsx(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx(Button, { variant: "ghost", size: "icon", "aria-label": moreLabel, className: "h-8 w-8 p-0", children: /* @__PURE__ */ jsx(MoreHorizontal, { className: "size-4", "aria-hidden": "true" }) }) }) }),
+      /* @__PURE__ */ jsx(Tooltip, { content: moreLabel, children: /* @__PURE__ */ jsx(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsx(
+        Button,
+        {
+          variant: "ghost",
+          size: "icon",
+          "aria-label": moreLabel,
+          className: "h-8 w-8 p-0 text-gray-400 hover:bg-white hover:text-brand dark:text-muted-foreground dark:hover:bg-surface dark:hover:text-brand",
+          children: /* @__PURE__ */ jsx(MoreHorizontal, { className: "size-4", "aria-hidden": "true" })
+        }
+      ) }) }),
       /* @__PURE__ */ jsx(DropdownMenuContent, { align: "end", children: overflow.map((a) => /* @__PURE__ */ jsxs(DropdownMenuItem, { destructive: a.destructive, disabled: a.disabled, onSelect: a.onClick, children: [
         /* @__PURE__ */ jsx("span", { className: "[&_svg]:size-4", children: a.icon }),
         a.label
@@ -858,57 +877,231 @@ function RowActions({ actions, maxInline = 3, moreLabel, className }) {
     ] }) : null
   ] });
 }
-function ColumnVisibilityMenu({ columns, visibility, onChange, labels, className }) {
+function ColumnVisibilityMenu({
+  columns,
+  visibility,
+  onChange,
+  order,
+  onOrderChange,
+  labels,
+  className
+}) {
+  const [isOpen, setIsOpen] = React17.useState(false);
+  const [localOrder, setLocalOrder] = React17.useState(() => columns.map((c) => c.id));
+  const [draggedId, setDraggedId] = React17.useState(null);
+  const [dragOverId, setDragOverId] = React17.useState(null);
+  const containerRef = React17.useRef(null);
+  React17.useEffect(() => {
+    const incomingIds = columns.map((c) => c.id);
+    setLocalOrder((prev) => {
+      const kept = prev.filter((id) => incomingIds.includes(id));
+      const added = incomingIds.filter((id) => !kept.includes(id));
+      return [...kept, ...added];
+    });
+  }, [columns]);
+  React17.useEffect(() => {
+    if (!isOpen) return;
+    const onMouseDown = (e) => {
+      if (containerRef.current && !containerRef.current.contains(e.target)) {
+        setIsOpen(false);
+      }
+    };
+    const onKeyDown = (e) => {
+      if (e.key === "Escape") setIsOpen(false);
+    };
+    document.addEventListener("mousedown", onMouseDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", onMouseDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [isOpen]);
+  const activeOrder = React17.useMemo(() => {
+    const base = order && order.length > 0 ? order : localOrder;
+    const incomingIds = columns.map((c) => c.id);
+    const kept = base.filter((id) => incomingIds.includes(id));
+    const added = incomingIds.filter((id) => !kept.includes(id));
+    return [...kept, ...added];
+  }, [order, localOrder, columns]);
+  const orderedColumns = React17.useMemo(() => {
+    const map = new Map(columns.map((c) => [c.id, c]));
+    return activeOrder.map((id) => map.get(id)).filter((c) => Boolean(c));
+  }, [columns, activeOrder]);
+  const commitOrder = (next) => {
+    setLocalOrder(next);
+    onOrderChange?.(next);
+  };
+  const moveItem = (fromId, toId) => {
+    if (fromId === toId) return;
+    const next = [...activeOrder];
+    const fromIndex = next.indexOf(fromId);
+    const toIndex = next.indexOf(toId);
+    if (fromIndex === -1 || toIndex === -1) return;
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(toIndex, 0, moved);
+    commitOrder(next);
+  };
+  const moveByOffset = (id, offset) => {
+    const idx = activeOrder.indexOf(id);
+    const targetIdx = idx + offset;
+    if (idx === -1 || targetIdx < 0 || targetIdx >= activeOrder.length) return;
+    const next = [...activeOrder];
+    const [moved] = next.splice(idx, 1);
+    next.splice(targetIdx, 0, moved);
+    commitOrder(next);
+  };
   const shown = columns.filter((c) => visibility[c.id] !== false).length;
-  return /* @__PURE__ */ jsxs(DropdownMenu, { children: [
-    /* @__PURE__ */ jsx(DropdownMenuTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(Button, { variant: "outline", className, children: [
-      /* @__PURE__ */ jsx(Columns3, { className: "size-4", "aria-hidden": "true" }),
-      labels.button,
-      /* @__PURE__ */ jsx("span", { className: "rounded px-1.5 py-0.5 text-caption font-semibold tabular-nums bg-surface-muted text-muted-foreground", children: shown })
-    ] }) }),
-    /* @__PURE__ */ jsxs(DropdownMenuContent, { align: "end", className: "max-h-80 min-w-56 overflow-y-auto", children: [
-      columns.map((c) => {
-        const on = visibility[c.id] !== false;
-        return /* @__PURE__ */ jsxs(
-          DropdownMenuItem,
-          {
-            disabled: c.locked,
-            onSelect: (e) => {
-              e.preventDefault();
-              onChange({ ...visibility, [c.id]: !on });
-            },
-            children: [
-              /* @__PURE__ */ jsx("span", { className: "inline-flex size-4 items-center justify-center", children: on ? /* @__PURE__ */ jsx(Check, { className: "size-4 text-brand", "aria-hidden": "true" }) : null }),
-              c.label
-            ]
-          },
-          c.id
-        );
-      }),
-      /* @__PURE__ */ jsx(DropdownMenuSeparator, {}),
-      /* @__PURE__ */ jsx(
-        DropdownMenuItem,
-        {
-          onSelect: (e) => {
-            e.preventDefault();
-            onChange({});
-          },
-          children: labels.reset
-        }
-      )
-    ] })
+  const triggerText = labels.selectedCount ? labels.selectedCount(shown) : `${shown} ${labels.button}`;
+  return /* @__PURE__ */ jsxs("div", { ref: containerRef, className: cn("relative inline-block min-w-44", className), children: [
+    /* @__PURE__ */ jsxs(
+      "button",
+      {
+        type: "button",
+        "aria-haspopup": "menu",
+        "aria-expanded": isOpen,
+        onClick: () => setIsOpen((prev) => !prev),
+        className: cn(
+          "flex h-control-md w-full items-center justify-between gap-2 rounded-card border bg-surface px-3 font-sans text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          isOpen ? "border-brand ring-2 ring-brand/20" : "border-border hover:border-border-strong"
+        ),
+        children: [
+          /* @__PURE__ */ jsx("span", { className: "truncate", children: triggerText }),
+          /* @__PURE__ */ jsx(
+            ChevronDown,
+            {
+              className: cn("size-4 shrink-0 text-muted-foreground transition-transform duration-200", isOpen && "rotate-180"),
+              "aria-hidden": "true"
+            }
+          )
+        ]
+      }
+    ),
+    isOpen ? /* @__PURE__ */ jsxs(
+      "div",
+      {
+        role: "menu",
+        className: "absolute right-0 z-dropdown mt-2 max-h-[400px] min-w-[280px] overflow-y-auto rounded-card border border-border bg-surface text-foreground shadow-lg",
+        children: [
+          orderedColumns.map((c, index) => {
+            const on = visibility[c.id] !== false;
+            const isDragging = draggedId === c.id;
+            const isDragOver = dragOverId === c.id && draggedId !== c.id;
+            return /* @__PURE__ */ jsxs(
+              "div",
+              {
+                draggable: true,
+                onDragStart: (e) => {
+                  setDraggedId(c.id);
+                  e.dataTransfer.effectAllowed = "move";
+                  e.dataTransfer.setData("text/plain", c.id);
+                },
+                onDragOver: (e) => {
+                  e.preventDefault();
+                  e.dataTransfer.dropEffect = "move";
+                  if (dragOverId !== c.id) setDragOverId(c.id);
+                },
+                onDrop: (e) => {
+                  e.preventDefault();
+                  const sourceId = draggedId || e.dataTransfer.getData("text/plain");
+                  if (sourceId) moveItem(sourceId, c.id);
+                  setDraggedId(null);
+                  setDragOverId(null);
+                },
+                onDragEnd: () => {
+                  setDraggedId(null);
+                  setDragOverId(null);
+                },
+                className: cn(
+                  "flex items-stretch transition-opacity",
+                  index !== 0 && "border-t border-border/60",
+                  isDragging && "opacity-50",
+                  isDragOver && "bg-brand/10"
+                ),
+                children: [
+                  /* @__PURE__ */ jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      role: "menuitemcheckbox",
+                      "aria-checked": on,
+                      disabled: c.locked,
+                      onClick: () => {
+                        if (!c.locked) onChange({ ...visibility, [c.id]: !on });
+                      },
+                      className: cn(
+                        "flex flex-1 items-center px-4 py-3 text-left text-sm transition-colors select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+                        on ? "border-l-2 border-l-brand bg-brand/5 font-medium text-brand" : "text-foreground hover:bg-surface-muted",
+                        c.locked && "cursor-default"
+                      ),
+                      children: [
+                        /* @__PURE__ */ jsx(
+                          "span",
+                          {
+                            className: cn(
+                              "mr-3 inline-flex size-4 shrink-0 items-center justify-center rounded-[4px] border transition-colors",
+                              on ? "border-brand bg-brand text-white" : "border-border-strong bg-surface"
+                            ),
+                            children: on ? /* @__PURE__ */ jsx(Check, { className: "size-3", strokeWidth: 3, "aria-hidden": "true" }) : null
+                          }
+                        ),
+                        /* @__PURE__ */ jsx("span", { className: "truncate font-medium", children: c.label })
+                      ]
+                    }
+                  ),
+                  /* @__PURE__ */ jsx(
+                    "button",
+                    {
+                      type: "button",
+                      "aria-label": `Reorder ${c.label}`,
+                      title: "Drag or use Up/Down arrows to reorder",
+                      onKeyDown: (e) => {
+                        if (e.key === "ArrowUp") {
+                          e.preventDefault();
+                          moveByOffset(c.id, -1);
+                        } else if (e.key === "ArrowDown") {
+                          e.preventDefault();
+                          moveByOffset(c.id, 1);
+                        }
+                      },
+                      className: "flex cursor-grab items-center justify-center px-2.5 text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground active:cursor-grabbing focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand",
+                      children: /* @__PURE__ */ jsx(Grip, { className: "size-4", strokeWidth: 1.5, "aria-hidden": "true" })
+                    }
+                  )
+                ]
+              },
+              c.id
+            );
+          }),
+          /* @__PURE__ */ jsx("div", { className: "border-t border-border p-1.5", children: /* @__PURE__ */ jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => {
+                onChange({});
+                commitOrder(columns.map((c) => c.id));
+              },
+              className: "w-full rounded-control px-3 py-1.5 text-left text-sm text-muted-foreground transition-colors hover:bg-surface-muted hover:text-foreground",
+              children: labels.reset
+            }
+          ) })
+        ]
+      }
+    ) : null
   ] });
 }
-function useColumnVisibility(storageKey, initial = {}) {
-  const [visibility, setVisibility] = React13.useState(initial);
-  React13.useEffect(() => {
+function useColumnVisibility(storageKey, initial = {}, initialOrder = []) {
+  const [visibility, setVisibility] = React17.useState(initial);
+  const [order, setOrder] = React17.useState(initialOrder);
+  React17.useEffect(() => {
     try {
       const raw = window.localStorage.getItem(storageKey);
       if (raw) setVisibility(JSON.parse(raw));
+      const rawOrder = window.localStorage.getItem(`${storageKey}.order`);
+      if (rawOrder) setOrder(JSON.parse(rawOrder));
     } catch {
     }
   }, [storageKey]);
-  const update = React13.useCallback(
+  const update = React17.useCallback(
     (next) => {
       setVisibility(next);
       try {
@@ -918,7 +1111,17 @@ function useColumnVisibility(storageKey, initial = {}) {
     },
     [storageKey]
   );
-  return [visibility, update];
+  const updateOrder = React17.useCallback(
+    (nextOrder) => {
+      setOrder(nextOrder);
+      try {
+        window.localStorage.setItem(`${storageKey}.order`, JSON.stringify(nextOrder));
+      } catch {
+      }
+    },
+    [storageKey]
+  );
+  return [visibility, update, order, updateOrder];
 }
 function getVisiblePages(currentPage, totalPages) {
   if (totalPages <= 5) {
@@ -953,12 +1156,12 @@ function TablePagination({
   labels,
   className
 }) {
-  const [jumpInput, setJumpInput] = React13.useState("");
+  const [jumpInput, setJumpInput] = React17.useState("");
   const pageCount = Math.max(1, Math.ceil(total / Math.max(1, pageSize)));
   const from = total === 0 ? 0 : (page - 1) * pageSize + 1;
   const to = Math.min(total, page * pageSize);
-  const visiblePages = React13.useMemo(() => getVisiblePages(page, pageCount), [page, pageCount]);
-  const sizeOptions = React13.useMemo(
+  const visiblePages = React17.useMemo(() => getVisiblePages(page, pageCount), [page, pageCount]);
+  const sizeOptions = React17.useMemo(
     () => pageSizeOptions.includes(pageSize) ? pageSizeOptions : [...pageSizeOptions, pageSize].sort((a, b) => a - b),
     [pageSizeOptions, pageSize]
   );
@@ -970,9 +1173,9 @@ function TablePagination({
     }
     setJumpInput("");
   };
-  const navBtn = "h-control-sm w-control-sm border-border bg-table-header p-0 text-muted-foreground hover:bg-surface-muted hover:text-foreground [&_svg]:size-4";
-  const pageBtn = "h-control-sm min-w-control-sm px-2 text-small tabular-nums";
-  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center justify-between gap-3 font-sans text-small text-muted-foreground", className), children: [
+  const navBtn = "h-control-sm w-control-sm border-border bg-table-header p-0 text-sm font-normal text-muted-foreground hover:bg-surface-muted hover:text-foreground [&_svg]:size-4";
+  const pageBtn = "h-control-sm w-control-sm min-w-control-sm px-0 text-sm font-normal tabular-nums";
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center justify-between gap-3 font-sans text-sm text-muted-foreground", className), children: [
     /* @__PURE__ */ jsx("span", { children: labels.showing(from, to, total) }),
     /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-2.5", children: [
       /* @__PURE__ */ jsxs("div", { className: "flex items-center gap-1.5", children: [
@@ -989,7 +1192,7 @@ function TablePagination({
           }
         ),
         visiblePages.map(
-          (p, index) => p === "..." ? /* @__PURE__ */ jsx("span", { className: "inline-flex h-control-sm min-w-6 items-center justify-center text-small text-muted-foreground select-none", children: "..." }, `ellipsis-${index}`) : /* @__PURE__ */ jsx(
+          (p, index) => p === "..." ? /* @__PURE__ */ jsx("span", { className: "inline-flex h-control-sm min-w-6 items-center justify-center text-sm text-muted-foreground select-none", children: "..." }, `ellipsis-${index}`) : /* @__PURE__ */ jsx(
             Button,
             {
               type: "button",
@@ -1001,6 +1204,7 @@ function TablePagination({
               },
               className: cn(
                 pageBtn,
+                Number(p) >= 10 && "w-auto px-2",
                 p !== page && "border-border bg-table-header text-foreground/80 hover:bg-surface-muted hover:text-foreground"
               ),
               children: p
@@ -1032,10 +1236,10 @@ function TablePagination({
             onChange: (e) => setJumpInput(e.target.value),
             placeholder: `1-${pageCount}`,
             "aria-label": labels.jumpToPage ?? "Jump to page",
-            className: "h-control-sm w-16 rounded-control border border-border bg-surface px-2 text-center font-sans text-small tabular-nums text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-table-header"
+            className: "h-control-sm w-16 rounded-control border border-border bg-surface px-2 text-center font-sans text-sm font-normal tabular-nums text-foreground placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand dark:bg-table-header"
           }
         ),
-        /* @__PURE__ */ jsx(Button, { type: "submit", variant: "primary", size: "sm", className: "h-control-sm px-3.5", children: labels.go ?? "Go" })
+        /* @__PURE__ */ jsx(Button, { type: "submit", variant: "primary", size: "sm", className: "h-control-sm px-4 text-sm font-normal", children: labels.go ?? "Go" })
       ] }),
       /* @__PURE__ */ jsx(
         Select,
@@ -1047,16 +1251,16 @@ function TablePagination({
             value: String(n),
             label: labels.perPageOption ? labels.perPageOption(n) : `${n}/Page`
           })),
-          className: "h-control-sm w-28 border-border bg-surface text-small dark:bg-table-header"
+          className: "h-control-sm w-28 border-border bg-surface text-sm font-normal dark:bg-table-header"
         }
       )
     ] })
   ] });
 }
 function SearchInput({ value, onValueChange, label, debounceMs = 300, clearLabel = "Clear", className, ...props }) {
-  const [draft, setDraft] = React13.useState(value);
-  const timer = React13.useRef(null);
-  React13.useEffect(() => {
+  const [draft, setDraft] = React17.useState(value);
+  const timer = React17.useRef(null);
+  React17.useEffect(() => {
     setDraft(value);
   }, [value]);
   const emit = (next) => {
@@ -1068,7 +1272,7 @@ function SearchInput({ value, onValueChange, label, debounceMs = 300, clearLabel
     }
     timer.current = setTimeout(() => onValueChange(next), debounceMs);
   };
-  React13.useEffect(() => () => {
+  React17.useEffect(() => () => {
     if (timer.current) clearTimeout(timer.current);
   }, []);
   return /* @__PURE__ */ jsxs("div", { className: cn("relative w-full sm:w-72", className), children: [
@@ -1267,7 +1471,7 @@ function TopbarSearch({ label, shortcut, onOpen, value, onValueChange, className
     shortcut ? /* @__PURE__ */ jsx("kbd", { className: "rounded border border-sidebar-border px-1.5 text-caption text-sidebar-item/80", children: shortcut }) : null
   ] });
 }
-var UserMenu = React13.forwardRef(
+var UserMenu = React17.forwardRef(
   ({ name, role, src, onClick, "aria-label": ariaLabel, className, ...props }, ref) => {
     const content = /* @__PURE__ */ jsxs(Fragment, { children: [
       /* @__PURE__ */ jsxs("div", { className: "hidden min-w-0 flex-col items-end text-right leading-tight md:flex", children: [
@@ -1331,7 +1535,7 @@ function LanguageSwitcher({
     }) })
   ] });
 }
-var NotificationBellButton = React13.forwardRef(
+var NotificationBellButton = React17.forwardRef(
   ({ unreadCount = 0, label, tone = "inverse", className, ...props }, ref) => {
     const ariaLabel = label ?? (unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications");
     const badge = unreadCount > 99 ? "99+" : String(unreadCount);
@@ -1419,7 +1623,7 @@ function DetailPage({ header, notice, children, aside, className }) {
   ] });
 }
 function DetailHeader({ title, icon, badges, actions, onBack, backLabel = "Back", className }) {
-  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-center justify-between gap-4 bg-brand p-6 text-white dark:border dark:border-border dark:bg-surface", className), children: [
+  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-center justify-between gap-4 rounded-card bg-brand p-6 text-white dark:border dark:border-border dark:bg-surface", className), children: [
     /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-0", children: [
       onBack ? /* @__PURE__ */ jsx(
         "button",
@@ -1531,7 +1735,7 @@ var quickToneSurface = {
   danger: "border-danger/20 bg-danger/5 hover:bg-danger/10",
   info: "border-info/20 bg-info/5 hover:bg-info/10"
 };
-var QuickAction = React13.forwardRef(
+var QuickAction = React17.forwardRef(
   ({ icon, title, hint, tone = "neutral", className, type = "button", ...props }, ref) => /* @__PURE__ */ jsxs(
     "button",
     {
@@ -1782,7 +1986,7 @@ function ConfirmDialog({
   ] }) });
 }
 function DatePicker({ value, onValueChange, placeholder, displayFormat = "PP", disabled, id, className }) {
-  const [open, setOpen] = React13.useState(false);
+  const [open, setOpen] = React17.useState(false);
   return /* @__PURE__ */ jsxs(Popover, { open, onOpenChange: setOpen, children: [
     /* @__PURE__ */ jsx(PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(Button, { id, variant: "outline", disabled, className: cn("h-control-md w-full justify-start font-normal text-body", className), children: [
       /* @__PURE__ */ jsx(CalendarDays, { className: "text-muted-foreground", "aria-hidden": "true" }),
@@ -1826,7 +2030,7 @@ var calendarClassNames = {
   hidden: "invisible"
 };
 function DateRangePicker({ value, onValueChange, placeholder, displayFormat = "PP", disabled, className }) {
-  const [open, setOpen] = React13.useState(false);
+  const [open, setOpen] = React17.useState(false);
   const label = value?.from && value?.to ? `${format(value.from, displayFormat)} \u2013 ${format(value.to, displayFormat)}` : value?.from ? format(value.from, displayFormat) : null;
   return /* @__PURE__ */ jsxs(Popover, { open, onOpenChange: setOpen, children: [
     /* @__PURE__ */ jsx(PopoverTrigger, { asChild: true, children: /* @__PURE__ */ jsxs(Button, { variant: "outline", disabled, className: cn("h-control-md w-full justify-start font-normal text-body sm:w-auto", className), children: [
@@ -1849,8 +2053,8 @@ function DateRangePicker({ value, onValueChange, placeholder, displayFormat = "P
   ] });
 }
 function FileUpload({ onFilesSelected, label, hint, accept, multiple = false, disabled, className }) {
-  const inputRef = React13.useRef(null);
-  const [dragging, setDragging] = React13.useState(false);
+  const inputRef = React17.useRef(null);
+  const [dragging, setDragging] = React17.useState(false);
   return /* @__PURE__ */ jsxs(
     "div",
     {
@@ -1906,7 +2110,7 @@ function Stepper({ steps, current, onStepClick, label = "Progress steps", classN
   return /* @__PURE__ */ jsx("nav", { "aria-label": label, className, children: /* @__PURE__ */ jsx("ol", { className: "flex items-start justify-between gap-2 overflow-x-auto", children: steps.map((step, i) => {
     const done = i < current;
     const active = i === current;
-    return /* @__PURE__ */ jsxs(React13.Fragment, { children: [
+    return /* @__PURE__ */ jsxs(React17.Fragment, { children: [
       /* @__PURE__ */ jsxs("li", { className: "flex shrink-0 flex-col items-center gap-2 text-center", "aria-current": active ? "step" : void 0, children: [
         /* @__PURE__ */ jsx(
           "button",
@@ -1975,14 +2179,14 @@ function SearchableSelect({
   "aria-label": ariaLabel,
   className
 }) {
-  const [open, setOpen] = React13.useState(false);
-  const [query, setQuery] = React13.useState("");
-  const [activeIndex, setActiveIndex] = React13.useState(0);
-  const selected = React13.useMemo(
+  const [open, setOpen] = React17.useState(false);
+  const [query, setQuery] = React17.useState("");
+  const [activeIndex, setActiveIndex] = React17.useState(0);
+  const selected = React17.useMemo(
     () => options.find((opt) => opt.value === value),
     [options, value]
   );
-  const filtered = React13.useMemo(() => {
+  const filtered = React17.useMemo(() => {
     const q = query.trim().toLowerCase();
     if (!q) return options;
     return options.filter((opt) => {
@@ -2227,6 +2431,160 @@ function ViewModeSwitcher({
     }
   );
 }
+var SettingsNavItem = React17.forwardRef(
+  ({ title, description, icon, active, className, type = "button", ...rest }, ref) => {
+    const isActive = active ?? rest["data-state"] === "active";
+    return /* @__PURE__ */ jsxs(
+      "button",
+      {
+        ref,
+        type,
+        "aria-current": isActive && !rest.role ? "page" : void 0,
+        className: cn(
+          "flex w-full items-start gap-3 rounded-card border p-3 text-left font-sans transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          isActive ? "border-settings-active-border bg-settings-active-bg text-settings-active-text" : "border-transparent text-muted-foreground hover:bg-surface-muted hover:text-foreground",
+          className
+        ),
+        ...rest,
+        children: [
+          icon ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 shrink-0 [&_svg]:size-4", "aria-hidden": "true", children: icon }) : null,
+          /* @__PURE__ */ jsxs("span", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
+            /* @__PURE__ */ jsx("span", { className: cn("text-body font-semibold", !isActive && "text-foreground/85"), children: title }),
+            description ? /* @__PURE__ */ jsx(
+              "span",
+              {
+                className: cn(
+                  "text-small leading-snug",
+                  isActive ? "text-settings-active-text/85" : "text-muted-foreground"
+                ),
+                children: description
+              }
+            ) : null
+          ] })
+        ]
+      }
+    );
+  }
+);
+SettingsNavItem.displayName = "SettingsNavItem";
+function SettingsPageHeader({ title, subtitle, badge, actions, className }) {
+  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-1.5", children: [
+      /* @__PURE__ */ jsxs("div", { className: "flex flex-wrap items-center gap-3", children: [
+        /* @__PURE__ */ jsx(Text, { variant: "title", children: title }),
+        badge
+      ] }),
+      subtitle ? /* @__PURE__ */ jsx(Text, { variant: "subtitle", className: "max-w-2xl text-muted-foreground", children: subtitle }) : null
+    ] }),
+    actions ? /* @__PURE__ */ jsx("div", { className: "flex shrink-0 items-center gap-2", children: actions }) : null
+  ] });
+}
+var statusBannerVariants = cva("flex items-start justify-between gap-3 rounded-card border px-3.5 py-3 font-sans", {
+  variants: {
+    tone: {
+      success: "border-success/25 bg-success/10 text-foreground",
+      warning: "border-warning/25 bg-warning/10 text-foreground",
+      danger: "border-danger/25 bg-danger/10 text-foreground",
+      info: "border-brand/25 bg-brand-soft/60 dark:bg-surface-muted text-foreground",
+      neutral: "border-border bg-surface-muted/60 text-foreground"
+    }
+  },
+  defaultVariants: { tone: "neutral" }
+});
+var statusIconTone = {
+  success: "text-success",
+  warning: "text-warning",
+  danger: "text-danger",
+  info: "text-brand",
+  neutral: "text-muted-foreground"
+};
+function SettingsStatusBanner({
+  tone = "neutral",
+  icon,
+  title,
+  description,
+  action,
+  role = "status",
+  className
+}) {
+  const resolvedTone = tone ?? "neutral";
+  return /* @__PURE__ */ jsxs("div", { role, className: cn(statusBannerVariants({ tone: resolvedTone }), className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 items-start gap-2.5", children: [
+      icon ? /* @__PURE__ */ jsx("span", { className: cn("mt-0.5 shrink-0 [&_svg]:size-4", statusIconTone[resolvedTone]), "aria-hidden": "true", children: icon }) : null,
+      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-0.5", children: [
+        /* @__PURE__ */ jsx("p", { className: cn("text-body leading-relaxed text-foreground", Boolean(description) && "font-medium"), children: title }),
+        description ? /* @__PURE__ */ jsx("p", { className: "text-small leading-relaxed text-muted-foreground", children: description }) : null
+      ] })
+    ] }),
+    action ? /* @__PURE__ */ jsx("div", { className: "shrink-0", children: action }) : null
+  ] });
+}
+function SettingsGroupList({ children, className }) {
+  return /* @__PURE__ */ jsx("div", { className: cn("divide-y divide-border", className), children });
+}
+function SettingsSection({ title, description, aside, children, className }) {
+  return /* @__PURE__ */ jsxs("section", { className: cn("grid grid-cols-1 gap-6 py-6 first:pt-2 md:grid-cols-3", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-1 md:col-span-1", children: [
+      /* @__PURE__ */ jsx(Text, { variant: "subtitle", as: "h2", className: "font-semibold text-foreground", children: title }),
+      description ? /* @__PURE__ */ jsx("p", { className: "font-sans text-small leading-relaxed text-muted-foreground", children: description }) : null,
+      aside ? /* @__PURE__ */ jsx("div", { className: "mt-2", children: aside }) : null
+    ] }),
+    /* @__PURE__ */ jsx("div", { className: "flex min-w-0 flex-col gap-5 md:col-span-2", children })
+  ] });
+}
+function SettingsSwitchRow({
+  id,
+  icon,
+  label,
+  description,
+  checked,
+  onCheckedChange,
+  disabled,
+  className
+}) {
+  const generatedId = React17.useId();
+  const switchId = id ?? generatedId;
+  const labelId = `${switchId}-label`;
+  const descId = `${switchId}-desc`;
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex items-start justify-between gap-4", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 items-start gap-3", children: [
+      icon ? /* @__PURE__ */ jsx("span", { className: "mt-0.5 shrink-0 text-brand [&_svg]:size-5", "aria-hidden": "true", children: icon }) : null,
+      /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-1", children: [
+        /* @__PURE__ */ jsx(
+          "label",
+          {
+            id: labelId,
+            htmlFor: switchId,
+            className: cn(
+              "cursor-pointer font-sans text-body font-medium text-foreground",
+              disabled && "cursor-not-allowed text-muted-foreground"
+            ),
+            children: label
+          }
+        ),
+        description ? /* @__PURE__ */ jsx("p", { id: descId, className: "max-w-lg font-sans text-small leading-relaxed text-muted-foreground", children: description }) : null
+      ] })
+    ] }),
+    /* @__PURE__ */ jsx(
+      Switch,
+      {
+        id: switchId,
+        "aria-labelledby": labelId,
+        "aria-describedby": description ? descId : void 0,
+        checked,
+        onCheckedChange,
+        disabled,
+        className: "mt-0.5 shrink-0"
+      }
+    )
+  ] });
+}
+function SettingsFooter({ note, children, className }) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-wrap items-center justify-between gap-4 pt-6", className), children: [
+    /* @__PURE__ */ jsx("div", { className: "min-w-0 flex-1", children: note }),
+    /* @__PURE__ */ jsx("div", { className: "flex shrink-0 items-center gap-2", children })
+  ] });
+}
 function Badge2({ count }) {
   return /* @__PURE__ */ jsx("span", { className: "inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-pill bg-danger px-1.5 font-sans text-caption font-semibold leading-none text-white", children: count > 99 ? "99+" : count });
 }
@@ -2238,18 +2596,18 @@ function defaultLink({ href, className, children, ...rest }) {
 function NavRow({ item, collapsed, renderLink }) {
   const hasChildren = !!item.children?.length;
   const childActive = item.children?.some((c) => c.active || c.children?.some((g) => g.active)) ?? false;
-  const [localOpen, setLocalOpen] = React13.useState(childActive);
+  const [localOpen, setLocalOpen] = React17.useState(childActive);
   const open = item.expanded ?? localOpen;
   const toggle = () => {
     item.onExpandedChange?.(!open);
     if (item.expanded === void 0) setLocalOpen(!open);
   };
   const isActive = !!item.active;
-  const [flyoutOpen, setFlyoutOpen] = React13.useState(false);
-  const [flyoutPos, setFlyoutPos] = React13.useState(null);
-  const [leafTooltipPos, setLeafTooltipPos] = React13.useState(null);
-  const rowRef = React13.useRef(null);
-  const closeTimerRef = React13.useRef(null);
+  const [flyoutOpen, setFlyoutOpen] = React17.useState(false);
+  const [flyoutPos, setFlyoutPos] = React17.useState(null);
+  const [leafTooltipPos, setLeafTooltipPos] = React17.useState(null);
+  const rowRef = React17.useRef(null);
+  const closeTimerRef = React17.useRef(null);
   const openFlyout = () => {
     if (closeTimerRef.current) {
       clearTimeout(closeTimerRef.current);
@@ -2271,7 +2629,7 @@ function NavRow({ item, collapsed, renderLink }) {
     setLeafTooltipPos({ top: rect.top + rect.height / 2, left: rect.right + 8 });
   };
   const hideLeafTooltip = () => setLeafTooltipPos(null);
-  React13.useEffect(() => {
+  React17.useEffect(() => {
     return () => {
       if (closeTimerRef.current) clearTimeout(closeTimerRef.current);
     };
@@ -2403,7 +2761,7 @@ function Topbar({ leading, trailing, className }) {
   ] });
 }
 function AppShell({ sidebar, topbar, breadcrumb, contentSurface = "card", menuLabel, children, className }) {
-  const [mobileOpen, setMobileOpen] = React13.useState(false);
+  const [mobileOpen, setMobileOpen] = React17.useState(false);
   return /* @__PURE__ */ jsx(Sheet, { open: mobileOpen, onOpenChange: setMobileOpen, children: /* @__PURE__ */ jsxs("div", { className: cn("flex h-dvh min-h-0 bg-background font-sans text-body text-foreground", className), children: [
     /* @__PURE__ */ jsx("div", { className: "hidden md:flex", children: /* @__PURE__ */ jsx(Sidebar, { ...sidebar, className: "h-full" }) }),
     /* @__PURE__ */ jsx(SheetContent, { side: "left", className: "bg-sidebar p-0 text-sidebar-foreground", children: /* @__PURE__ */ jsx(Sidebar, { ...sidebar, className: "h-full w-full" }) }),
@@ -2435,13 +2793,35 @@ function AuthLayout({ brand, children, className }) {
     children
   ] }) });
 }
-function SettingsLayout({ nav, children, className }) {
-  return /* @__PURE__ */ jsxs("div", { className: cn("grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]", className), children: [
-    /* @__PURE__ */ jsx("aside", { className: "flex flex-col gap-1", children: nav }),
-    /* @__PURE__ */ jsx("div", { className: "flex min-w-0 flex-col gap-6", children })
+function SettingsLayout({
+  title,
+  subtitle,
+  navLabel,
+  nav,
+  constrainContent = true,
+  children,
+  className,
+  contentClassName
+}) {
+  return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-6 md:flex-row md:items-start", className), children: [
+    /* @__PURE__ */ jsxs(
+      "aside",
+      {
+        "aria-label": navLabel,
+        className: "flex w-full shrink-0 flex-col gap-4 self-start md:sticky md:top-0 md:w-64 md:border-r md:border-border md:pr-6",
+        children: [
+          title || subtitle ? /* @__PURE__ */ jsxs("div", { className: "flex flex-col gap-1 pb-1", children: [
+            title ? /* @__PURE__ */ jsx("h2", { className: "font-sans text-section font-bold text-foreground", children: title }) : null,
+            subtitle ? /* @__PURE__ */ jsx("p", { className: "font-sans text-body text-muted-foreground", children: subtitle }) : null
+          ] }) : null,
+          /* @__PURE__ */ jsx("div", { className: "flex flex-col gap-2", children: nav })
+        ]
+      }
+    ),
+    /* @__PURE__ */ jsx("div", { className: cn("min-w-0 flex-1", contentClassName), children: /* @__PURE__ */ jsx("div", { className: cn("flex w-full flex-col gap-6", constrainContent && "mx-auto max-w-4xl"), children }) })
   ] });
 }
 
-export { ActionRow, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, AppShell, AuthLayout, Avatar, Badge, Breadcrumb, BulkActionBar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, ColumnVisibilityMenu, ConfirmDialog, ContactCard, DataTable, DatePicker, DateRangePicker, DetailCard, DetailField, DetailGrid, DetailHeader, DetailPage, DetailRail, DetailSection, DetailSheet, DetailStack, DetailTabs, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DocumentPreviewFrame, DocumentReader, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Ellipsis, EmptyState, ErrorState, Field, FileUpload, FilterBar, FormSection, IconButton, Input, LanguageSwitcher, NoticeBanner, NotificationBellButton, PageContainer, PageHeader, Pagination, PasswordInput, Popover, PopoverClose, PopoverContent, PopoverTrigger, Progress, ProgressCard, QuickAction, QuickActionGrid, RadioGroup, RadioGroupItem, RailRow, RailRows, RailSection, ReadinessChecklist, RowActions, SearchInput, SearchableSelect, SectionCard, SegmentedControl, Select, Separator2 as Separator, SettingsLayout, Sheet, SheetClose, SheetContent, SheetTrigger, Sidebar, Skeleton, Spinner, StatCard, StatusActionCallout, StatusBadge, StepWizard, Stepper, Switch, Table, TableBody, TableCaption, TableCard, TableCell, TableFooter, TableHead, TableHeader, TablePagination, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, Timeline, Toaster, Tooltip, TooltipProvider, Topbar, TopbarSearch, UserMenu, ViewModeSwitcher, badgeVariants, buttonVariants, cn, textVariants, useColumnVisibility };
+export { ActionRow, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, AppShell, AuthLayout, Avatar, Badge, Breadcrumb, BulkActionBar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, ColumnVisibilityMenu, ConfirmDialog, ContactCard, DataTable, DatePicker, DateRangePicker, DetailCard, DetailField, DetailGrid, DetailHeader, DetailPage, DetailRail, DetailSection, DetailSheet, DetailStack, DetailTabs, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DocumentPreviewFrame, DocumentReader, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Ellipsis, EmptyState, ErrorState, Field, FileUpload, FilterBar, FormSection, IconButton, Input, LanguageSwitcher, NoticeBanner, NotificationBellButton, PageContainer, PageHeader, Pagination, PasswordInput, Popover, PopoverClose, PopoverContent, PopoverTrigger, Progress, ProgressCard, QuickAction, QuickActionGrid, RadioGroup, RadioGroupItem, RailRow, RailRows, RailSection, ReadinessChecklist, RowActions, SearchInput, SearchableSelect, SectionCard, SegmentedControl, Select, Separator2 as Separator, SettingsFooter, SettingsGroupList, SettingsLayout, SettingsNavItem, SettingsPageHeader, SettingsSection, SettingsStatusBanner, SettingsSwitchRow, Sheet, SheetClose, SheetContent, SheetTrigger, Sidebar, Skeleton, Spinner, StatCard, StatusActionCallout, StatusBadge, StepWizard, Stepper, Switch, Table, TableBody, TableCaption, TableCard, TableCell, TableFooter, TableHead, TableHeader, TablePagination, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, Timeline, Toaster, Tooltip, TooltipProvider, Topbar, TopbarSearch, UserMenu, ViewModeSwitcher, badgeVariants, buttonVariants, cn, textVariants, useColumnVisibility };
 //# sourceMappingURL=index.js.map
 //# sourceMappingURL=index.js.map

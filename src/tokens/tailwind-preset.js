@@ -60,6 +60,9 @@ export default {
         warning: rgb("warning"),
         danger: rgb("danger"),
         info: rgb("info"),
+        "settings-active-bg": rgb("settings-active-bg"),
+        "settings-active-border": rgb("settings-active-border"),
+        "settings-active-text": rgb("settings-active-text"),
       },
       fontFamily: {
         sans: ["var(--ui-font-sans)"],

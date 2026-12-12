@@ -41,6 +41,8 @@ interface FieldProps {
     /** Optional metadata aligned to the right of the label row (e.g. "Optional", character counter). */
     labelRight?: React$1.ReactNode;
     hint?: React$1.ReactNode;
+    /** Concise inline supporting copy below the control (used in settings forms for operational nuance). */
+    description?: React$1.ReactNode;
     error?: React$1.ReactNode;
     required?: boolean;
     htmlFor?: string;
@@ -48,7 +50,7 @@ interface FieldProps {
     children: React$1.ReactNode;
 }
 /** Label (with optional hover help icon and right-aligned metadata), control, and error text. */
-declare function Field({ label, labelRight, hint, error, required, htmlFor, className, children }: FieldProps): React$1.JSX.Element;
+declare function Field({ label, labelRight, hint, description, error, required, htmlFor, className, children }: FieldProps): React$1.JSX.Element;
 
 type InputProps = React$1.InputHTMLAttributes<HTMLInputElement>;
 declare const Input: React$1.ForwardRefExoticComponent<InputProps & React$1.RefAttributes<HTMLInputElement>>;
@@ -342,13 +344,16 @@ interface DataTableProps<T> {
     /** Controlled column visibility. Pair with ColumnVisibilityMenu + useColumnVisibility. */
     columnVisibility?: VisibilityState;
     onColumnVisibilityChange?: OnChangeFn<VisibilityState>;
+    /** Controlled column order (array of column IDs). */
+    columnOrder?: string[];
+    onColumnOrderChange?: OnChangeFn<string[]>;
     className?: string;
 }
 /**
  * Data table on TanStack Table. Sticky header, sortable columns, loading skeleton,
  * empty state, horizontal scroll on narrow screens. Sort state is internal.
  */
-declare function DataTable<T>({ columns, data, labels, loading, loadingRows, emptyState, footer, getRowId, columnVisibility, onColumnVisibilityChange, className, }: DataTableProps<T>): React$1.JSX.Element;
+declare function DataTable<T>({ columns, data, labels, loading, loadingRows, emptyState, footer, getRowId, columnVisibility, onColumnVisibilityChange, columnOrder, onColumnOrderChange, className, }: DataTableProps<T>): React$1.JSX.Element;
 
 interface RowAction {
     key: string;
@@ -386,19 +391,26 @@ interface ColumnVisibilityMenuProps {
     columns: ColumnOption[];
     visibility: Record<string, boolean>;
     onChange: (next: Record<string, boolean>) => void;
+    /** Optional controlled column order (array of column IDs). */
+    order?: string[];
+    onOrderChange?: (nextOrder: string[]) => void;
     labels: {
         button: string;
         reset: string;
+        selectedCount?: (count: number) => string;
     };
     className?: string;
 }
-/** "Columns" dropdown with a checkmark per column. Sits in the table toolbar, same height as Filter/Export. */
-declare function ColumnVisibilityMenu({ columns, visibility, onChange, labels, className }: ColumnVisibilityMenuProps): React$1.JSX.Element;
 /**
- * Column visibility that survives reloads. `storageKey` must be unique per table
+ * Sortable column selector matching MojaBoard's ColumnSelect:
+ * `N columns selected` trigger, blue-accented rows, and drag/keyboard reordering.
+ */
+declare function ColumnVisibilityMenu({ columns, visibility, onChange, order, onOrderChange, labels, className, }: ColumnVisibilityMenuProps): React$1.JSX.Element;
+/**
+ * Column visibility and order that survive reloads. `storageKey` must be unique per table
  * (e.g. "coi-register.columns"). Falls back to in-memory when storage is blocked.
  */
-declare function useColumnVisibility(storageKey: string, initial?: Record<string, boolean>): readonly [Record<string, boolean>, (next: Record<string, boolean>) => void];
+declare function useColumnVisibility(storageKey: string, initial?: Record<string, boolean>, initialOrder?: string[]): readonly [Record<string, boolean>, (next: Record<string, boolean>) => void, string[], (nextOrder: string[]) => void];
 interface TablePaginationProps {
     page: number;
     pageSize: number;
@@ -985,6 +997,99 @@ interface ViewModeSwitcherProps<T extends string = "table" | "cards"> {
  */
 declare function ViewModeSwitcher<T extends string = "table" | "cards">({ value, onValueChange, options, label, size, className, }: ViewModeSwitcherProps<T>): React$1.JSX.Element;
 
+interface SettingsNavItemProps extends Omit<React$1.ButtonHTMLAttributes<HTMLButtonElement>, "title"> {
+    /** Section title shown on the first line (e.g. "Company Setting"). */
+    title: React$1.ReactNode;
+    /** Short one-line description shown on the second line (e.g. "Manage company details"). */
+    description?: React$1.ReactNode;
+    /** Optional leading 16-18px outline icon (used in Account/Profile rails; omitted in standard org settings). */
+    icon?: React$1.ReactNode;
+    /** Highlights the card with the MojaBoard pale-green active pill. Also activates when Radix sets `data-state="active"`. */
+    active?: boolean;
+    "data-state"?: "active" | "inactive";
+}
+/**
+ * Two-line vertical navigation button for `SettingsLayout`.
+ * Supports both controlled `active` usage and Radix `<TabsTrigger asChild>`.
+ */
+declare const SettingsNavItem: React$1.ForwardRefExoticComponent<SettingsNavItemProps & React$1.RefAttributes<HTMLButtonElement>>;
+interface SettingsPageHeaderProps {
+    title: React$1.ReactNode;
+    subtitle?: React$1.ReactNode;
+    /** Optional quiet inline badge beside the title (e.g. `<Badge tone="neutral">View only</Badge>`). */
+    badge?: React$1.ReactNode;
+    /** Optional trailing utility action (rare; primary Save belongs in `SettingsFooter`). */
+    actions?: React$1.ReactNode;
+    className?: string;
+}
+/**
+ * Right-pane settings title block: 24px title (+ optional inline badge), plain-English subtitle, and hairline divider.
+ */
+declare function SettingsPageHeader({ title, subtitle, badge, actions, className }: SettingsPageHeaderProps): React$1.JSX.Element;
+declare const statusBannerVariants: (props?: ({
+    tone?: "danger" | "neutral" | "success" | "warning" | "info" | null | undefined;
+} & class_variance_authority_types.ClassProp) | undefined) => string;
+interface SettingsStatusBannerProps extends VariantProps<typeof statusBannerVariants> {
+    icon?: React$1.ReactNode;
+    title: React$1.ReactNode;
+    description?: React$1.ReactNode;
+    action?: React$1.ReactNode;
+    role?: "status" | "alert";
+    className?: string;
+}
+/**
+ * Compact inline callout for settings readiness or policy notices
+ * (e.g. "AI is configured. Every AI feature your plan includes is available." or "Two-factor authentication is always on").
+ */
+declare function SettingsStatusBanner({ tone, icon, title, description, action, role, className, }: SettingsStatusBannerProps): React$1.JSX.Element;
+interface SettingsGroupListProps {
+    children: React$1.ReactNode;
+    className?: string;
+}
+/** Hairline-divided container for stacked `SettingsSection` blocks and `SettingsFooter`. */
+declare function SettingsGroupList({ children, className }: SettingsGroupListProps): React$1.JSX.Element;
+interface SettingsSectionProps {
+    /** Group heading shown in the left 1/3 annotation column (14px semibold). */
+    title: React$1.ReactNode;
+    /** Concise 1-2 sentence explanation under the heading in the left 1/3 column. */
+    description?: React$1.ReactNode;
+    /** Optional supporting link or note under the description in the left 1/3 column. */
+    aside?: React$1.ReactNode;
+    /** Form fields and switch rows rendered in the right 2/3 column (`gap-5`). */
+    children: React$1.ReactNode;
+    className?: string;
+}
+/**
+ * Annotated two-column settings group matching live MojaBoard:
+ * 1/3 left column (`title` + `description`), 2/3 right column (`gap-5` stacked controls).
+ */
+declare function SettingsSection({ title, description, aside, children, className }: SettingsSectionProps): React$1.JSX.Element;
+interface SettingsSwitchRowProps {
+    id?: string;
+    /** Optional 20px brand-colored outline icon before the label (e.g. `MonitorCheck`, `MessageSquare`). */
+    icon?: React$1.ReactNode;
+    label: React$1.ReactNode;
+    description?: React$1.ReactNode;
+    checked: boolean;
+    onCheckedChange: (checked: boolean) => void;
+    disabled?: boolean;
+    className?: string;
+}
+/**
+ * Clean full-width boolean toggle row inside `SettingsSection`:
+ * optional brand icon + medium label + calm description on the left, `Switch` aligned top-right.
+ */
+declare function SettingsSwitchRow({ id, icon, label, description, checked, onCheckedChange, disabled, className, }: SettingsSwitchRowProps): React$1.JSX.Element;
+interface SettingsFooterProps {
+    /** Optional quiet scope note on the left of the footer. */
+    note?: React$1.ReactNode;
+    /** Right-aligned primary save button (and optional secondary reset/cancel button). */
+    children: React$1.ReactNode;
+    className?: string;
+}
+/** Bottom-right save bar placed at the end of a `SettingsGroupList` / settings `<form>`. */
+declare function SettingsFooter({ note, children, className }: SettingsFooterProps): React$1.JSX.Element;
+
 interface SidebarNavItem {
     id: string;
     label: string;
@@ -1090,16 +1195,29 @@ interface AuthLayoutProps {
 /** Centered card layout for login, sign-up, password reset and invitation pages. */
 declare function AuthLayout({ brand, children, className }: AuthLayoutProps): React$1.JSX.Element;
 interface SettingsLayoutProps {
-    /** Side list of settings sections. */
+    /** Optional heading rendered above the left section list (e.g. "Settings"). */
+    title?: React$1.ReactNode;
+    /** Optional subtitle rendered under the heading (e.g. "Manage subscriber settings"). */
+    subtitle?: React$1.ReactNode;
+    /** Accessible name for the left navigation landmark. */
+    navLabel?: string;
+    /** Side list of settings sections (typically `SettingsNavItem` nodes). */
     nav: React$1.ReactNode;
+    /** Constrain the right pane to `max-w-4xl` for readable forms (default `true`). */
+    constrainContent?: boolean;
     children: React$1.ReactNode;
     className?: string;
+    contentClassName?: string;
 }
-/** Two-column settings page: section list on the left, form on the right. Stacks on mobile. */
-declare function SettingsLayout({ nav, children, className }: SettingsLayoutProps): React$1.JSX.Element;
+/**
+ * Two-column settings workspace matching live MojaBoard:
+ * 256px sticky left navigation rail with right hairline divider, and a `max-w-4xl` content column on the right.
+ * Stacks cleanly on mobile.
+ */
+declare function SettingsLayout({ title, subtitle, navLabel, nav, constrainContent, children, className, contentClassName, }: SettingsLayoutProps): React$1.JSX.Element;
 
 /** Merge class names, resolving Tailwind conflicts. Use for every component. */
 declare function cn(...inputs: ClassValue[]): string;
 
-export { ActionRow, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, AppShell, AuthLayout, Avatar, Badge, Breadcrumb, BulkActionBar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, ColumnVisibilityMenu, ConfirmDialog, ContactCard, DataTable, DatePicker, DateRangePicker, DetailCard, DetailField, DetailGrid, DetailHeader, DetailPage, DetailRail, DetailSection, DetailSheet, DetailStack, DetailTabs, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DocumentPreviewFrame, DocumentReader, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Ellipsis, EmptyState, ErrorState, Field, FileUpload, FilterBar, FormSection, IconButton, Input, LanguageSwitcher, NoticeBanner, NotificationBellButton, PageContainer, PageHeader, Pagination, PasswordInput, Popover, PopoverClose, PopoverContent, PopoverTrigger, Progress, ProgressCard, QuickAction, QuickActionGrid, RadioGroup, RadioGroupItem, RailRow, RailRows, RailSection, ReadinessChecklist, RowActions, SearchInput, SearchableSelect, SectionCard, SegmentedControl, Select, Separator, SettingsLayout, Sheet, SheetClose, SheetContent, SheetTrigger, Sidebar, Skeleton, Spinner, StatCard, StatusActionCallout, StatusBadge, StepWizard, Stepper, Switch, Table, TableBody, TableCaption, TableCard, TableCell, TableFooter, TableHead, TableHeader, TablePagination, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, Timeline, Toaster, Tooltip, TooltipProvider, Topbar, TopbarSearch, UserMenu, ViewModeSwitcher, badgeVariants, buttonVariants, cn, textVariants, useColumnVisibility };
-export type { ActionRowProps, AppShellProps, AuthLayoutProps, AvatarProps, BadgeProps, BreadcrumbBackAction, BreadcrumbItem, BreadcrumbProps, BulkActionBarProps, ButtonProps, CalloutTone, CardProps, CheckboxProps, ColumnOption, ColumnVisibilityMenuProps, ConfirmDialogProps, ContactCardProps, DataTableLabels, DataTableProps, DatePickerProps, DateRangePickerProps, DetailCardProps, DetailFieldProps, DetailGridProps, DetailHeaderProps, DetailPageProps, DetailRailProps, DetailSectionProps, DetailSheetProps, DetailTabItem, DetailTabsProps, DocumentPreviewFrameProps, DocumentReaderProps, DropdownMenuItemProps, EmptyStateProps, ErrorStateProps, FieldProps, FileUploadProps, FilterBarProps, IconButtonProps, InputProps, LanguageOption, LanguageSwitcherProps, LinkProps, NoticeBannerProps, NotificationBellButtonProps, PageContainerProps, PageHeaderProps, PaginationProps, PasswordInputProps, ProgressCardProps, ProgressProps, ProgressRow, ProgressTone, QuickActionProps, QuickActionTone, RailRowProps, RailSectionProps, ReadinessChecklistProps, ReadinessItem, RowAction, RowActionsProps, SearchInputProps, SearchableSelectProps, SectionCardProps, SegmentedControlProps, SegmentedOption, SelectOption, SelectProps, SettingsLayoutProps, SheetContentProps, SidebarNavItem, SidebarProps, SidebarSection, SpinnerProps, StatCardProps, StatTone, StatusActionCalloutProps, StatusBadgeProps, StatusTone, StepWizardProps, StepWizardStep, StepperProps, SwitchProps, TableCardProps, TablePaginationProps, TableProps, TabsListProps, TabsTriggerProps, TabsVariant, TextProps, TextareaProps, TimelineItem, TooltipProps, TopbarProps, TopbarSearchProps, UserMenuProps, ViewModeSwitcherOption, ViewModeSwitcherProps };
+export { ActionRow, AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogTitle, AlertDialogTrigger, AppShell, AuthLayout, Avatar, Badge, Breadcrumb, BulkActionBar, Button, Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle, Checkbox, ColumnVisibilityMenu, ConfirmDialog, ContactCard, DataTable, DatePicker, DateRangePicker, DetailCard, DetailField, DetailGrid, DetailHeader, DetailPage, DetailRail, DetailSection, DetailSheet, DetailStack, DetailTabs, Dialog, DialogClose, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle, DialogTrigger, DocumentPreviewFrame, DocumentReader, DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuSeparator, DropdownMenuTrigger, Ellipsis, EmptyState, ErrorState, Field, FileUpload, FilterBar, FormSection, IconButton, Input, LanguageSwitcher, NoticeBanner, NotificationBellButton, PageContainer, PageHeader, Pagination, PasswordInput, Popover, PopoverClose, PopoverContent, PopoverTrigger, Progress, ProgressCard, QuickAction, QuickActionGrid, RadioGroup, RadioGroupItem, RailRow, RailRows, RailSection, ReadinessChecklist, RowActions, SearchInput, SearchableSelect, SectionCard, SegmentedControl, Select, Separator, SettingsFooter, SettingsGroupList, SettingsLayout, SettingsNavItem, SettingsPageHeader, SettingsSection, SettingsStatusBanner, SettingsSwitchRow, Sheet, SheetClose, SheetContent, SheetTrigger, Sidebar, Skeleton, Spinner, StatCard, StatusActionCallout, StatusBadge, StepWizard, Stepper, Switch, Table, TableBody, TableCaption, TableCard, TableCell, TableFooter, TableHead, TableHeader, TablePagination, TableRow, Tabs, TabsContent, TabsList, TabsTrigger, Text, Textarea, Timeline, Toaster, Tooltip, TooltipProvider, Topbar, TopbarSearch, UserMenu, ViewModeSwitcher, badgeVariants, buttonVariants, cn, textVariants, useColumnVisibility };
+export type { ActionRowProps, AppShellProps, AuthLayoutProps, AvatarProps, BadgeProps, BreadcrumbBackAction, BreadcrumbItem, BreadcrumbProps, BulkActionBarProps, ButtonProps, CalloutTone, CardProps, CheckboxProps, ColumnOption, ColumnVisibilityMenuProps, ConfirmDialogProps, ContactCardProps, DataTableLabels, DataTableProps, DatePickerProps, DateRangePickerProps, DetailCardProps, DetailFieldProps, DetailGridProps, DetailHeaderProps, DetailPageProps, DetailRailProps, DetailSectionProps, DetailSheetProps, DetailTabItem, DetailTabsProps, DocumentPreviewFrameProps, DocumentReaderProps, DropdownMenuItemProps, EmptyStateProps, ErrorStateProps, FieldProps, FileUploadProps, FilterBarProps, IconButtonProps, InputProps, LanguageOption, LanguageSwitcherProps, LinkProps, NoticeBannerProps, NotificationBellButtonProps, PageContainerProps, PageHeaderProps, PaginationProps, PasswordInputProps, ProgressCardProps, ProgressProps, ProgressRow, ProgressTone, QuickActionProps, QuickActionTone, RailRowProps, RailSectionProps, ReadinessChecklistProps, ReadinessItem, RowAction, RowActionsProps, SearchInputProps, SearchableSelectProps, SectionCardProps, SegmentedControlProps, SegmentedOption, SelectOption, SelectProps, SettingsFooterProps, SettingsGroupListProps, SettingsLayoutProps, SettingsNavItemProps, SettingsPageHeaderProps, SettingsSectionProps, SettingsStatusBannerProps, SettingsSwitchRowProps, SheetContentProps, SidebarNavItem, SidebarProps, SidebarSection, SpinnerProps, StatCardProps, StatTone, StatusActionCalloutProps, StatusBadgeProps, StatusTone, StepWizardProps, StepWizardStep, StepperProps, SwitchProps, TableCardProps, TablePaginationProps, TableProps, TabsListProps, TabsTriggerProps, TabsVariant, TextProps, TextareaProps, TimelineItem, TooltipProps, TopbarProps, TopbarSearchProps, UserMenuProps, ViewModeSwitcherOption, ViewModeSwitcherProps };

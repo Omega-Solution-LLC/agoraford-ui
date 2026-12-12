@@ -45,6 +45,11 @@
   --ui-danger: 220 38 38;
   --ui-info: 32 92 252;
 
+  /* Settings internal navigation active pill (live mojaboard: #DCFCE7 / #BBF7D0 / #15803D) */
+  --ui-settings-active-bg: 220 252 231;
+  --ui-settings-active-border: 187 247 208;
+  --ui-settings-active-text: 21 128 61;
+
   /* Typography (live-measured roles) */
   --ui-font-sans: sans-serif; /* live mojaboard uses the system sans-serif */
   --ui-text-title: 24px;          /* weight 700, line 32 */
@@ -125,6 +130,10 @@
   --ui-sidebar-muted: 154 160 172;
   --ui-sidebar-active: 52 58 64;  /* #343A40 */
   --ui-sidebar-border: 56 61 67;  /* #383D43 */
+
+  --ui-settings-active-bg: 20 56 38;
+  --ui-settings-active-border: 22 101 52;
+  --ui-settings-active-text: 74 222 128;
 
   --ui-shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
 

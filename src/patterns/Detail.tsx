@@ -66,7 +66,7 @@ export interface DetailHeaderProps {
 /** Brand band at the top of every detail page. Title is white, one line. */
 export function DetailHeader({ title, icon, badges, actions, onBack, backLabel = "Back", className }: DetailHeaderProps) {
   return (
-    <header className={cn("flex flex-wrap items-center justify-between gap-4 bg-brand p-6 text-white dark:border dark:border-border dark:bg-surface", className)}>
+    <header className={cn("flex flex-wrap items-center justify-between gap-4 rounded-card bg-brand p-6 text-white dark:border dark:border-border dark:bg-surface", className)}>
       <div className="flex min-w-0 basis-full items-center gap-3 sm:flex-1 sm:basis-0">
         {onBack ? (
           <button

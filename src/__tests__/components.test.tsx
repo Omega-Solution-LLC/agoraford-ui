@@ -12,6 +12,14 @@ import {
   IconButton,
   Input,
   SegmentedControl,
+  SettingsFooter,
+  SettingsGroupList,
+  SettingsLayout,
+  SettingsNavItem,
+  SettingsPageHeader,
+  SettingsSection,
+  SettingsStatusBanner,
+  SettingsSwitchRow,
   StatusBadge,
   TableCard,
   TablePagination,
@@ -226,5 +234,49 @@ describe("Dialogs and layout", () => {
     fireEvent.click(screen.getByRole("button", { name: "Go" }));
     expect(onPageChange).toHaveBeenCalledWith(4);
     expect(screen.getByRole("combobox", { name: "Per page" })).toBeTruthy();
+  });
+
+  it("renders MojaBoard SettingsLayout, green active SettingsNavItem, annotated SettingsSection, and SettingsSwitchRow", () => {
+    const onSelect = vi.fn();
+    const onToggle = vi.fn();
+    render(
+      <SettingsLayout
+        title="Settings"
+        subtitle="Manage subscriber settings"
+        navLabel="Settings sections"
+        nav={
+          <>
+            <SettingsNavItem active title="Company setting" description="Manage company details" onClick={onSelect} />
+            <SettingsNavItem title="Security settings" description="Manage 2FA and account security" onClick={onSelect} />
+          </>
+        }
+      >
+        <SettingsPageHeader title="Company setting" subtitle="Configure organization and platform settings" />
+        <SettingsStatusBanner tone="success" title="Configuration active" />
+        <SettingsGroupList>
+          <SettingsSection title="Organisation identity" description="Printed on documents and emails.">
+            <Field label="Company name" htmlFor="company-name" description="Official registered legal name.">
+              <Input id="company-name" defaultValue="Acme Corp" />
+            </Field>
+            <SettingsSwitchRow
+              label="Allow trusted devices"
+              description="Skip 2FA on recognized browsers."
+              checked={true}
+              onCheckedChange={onToggle}
+            />
+          </SettingsSection>
+          <SettingsFooter>
+            <Button>Save changes</Button>
+          </SettingsFooter>
+        </SettingsGroupList>
+      </SettingsLayout>,
+    );
+
+    const activeNav = screen.getByRole("button", { name: /Company setting/i });
+    expect(activeNav.className).toContain("bg-settings-active-bg");
+    expect(activeNav.getAttribute("aria-current")).toBe("page");
+    expect(screen.getByText("Official registered legal name.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("switch", { name: "Allow trusted devices" }));
+    expect(onToggle).toHaveBeenCalledWith(false);
   });
 });

@@ -47,6 +47,9 @@ export interface DataTableProps<T> {
   /** Controlled column visibility. Pair with ColumnVisibilityMenu + useColumnVisibility. */
   columnVisibility?: VisibilityState;
   onColumnVisibilityChange?: OnChangeFn<VisibilityState>;
+  /** Controlled column order (array of column IDs). */
+  columnOrder?: string[];
+  onColumnOrderChange?: OnChangeFn<string[]>;
   className?: string;
 }
 
@@ -73,6 +76,8 @@ export function DataTable<T>({
   getRowId,
   columnVisibility,
   onColumnVisibilityChange,
+  columnOrder,
+  onColumnOrderChange,
   className,
 }: DataTableProps<T>) {
   const [sorting, setSorting] = React.useState<SortingState>([]);
@@ -80,9 +85,14 @@ export function DataTable<T>({
   const table = useReactTable({
     data,
     columns,
-    state: { sorting, ...(columnVisibility ? { columnVisibility } : {}) },
+    state: {
+      sorting,
+      ...(columnVisibility ? { columnVisibility } : {}),
+      ...(columnOrder && columnOrder.length > 0 ? { columnOrder } : {}),
+    },
     onSortingChange: setSorting,
     onColumnVisibilityChange,
+    onColumnOrderChange,
     getCoreRowModel: getCoreRowModel(),
     getSortedRowModel: getSortedRowModel(),
     getRowId,

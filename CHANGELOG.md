@@ -2,6 +2,17 @@
 
 All notable changes to `@agoraford/ui`. Apps pin an exact tag, never a branch.
 
+## 0.11.0
+
+Settings pattern family. Minor release; no breaking API changes, but visuals change as noted.
+
+- New: MojaBoard Settings pattern family (`SettingsNavItem`, `SettingsPageHeader`, `SettingsStatusBanner`, `SettingsGroupList`, `SettingsSection`, `SettingsSwitchRow`, `SettingsFooter`) and `--ui-settings-active-{bg,border,text}` tokens (`#DCFCE7` / `#BBF7D0` / `#15803D` in light, emerald dark tint in `.dark`).
+- Changed: `SettingsLayout` now renders the 256px sticky left navigation rail with right hairline divider, optional `title`/`subtitle` rail heading, and `max-w-4xl` content column matching live MojaBoard.
+- New: `Field` accepts an optional `description` prop for concise inline supporting copy below settings controls.
+- New: `DataTable` accepts `columnOrder` / `onColumnOrderChange`; `ColumnVisibilityMenu` supports drag/keyboard reordering and an `N columns selected` trigger (`order`, `onOrderChange`, `labels.selectedCount`).
+- Changed: `primary` and `danger` buttons are semibold (600), `outline` is medium (500) (was bold 700).
+- Changed: `DetailHeader` has the 8px card radius; `RowActions` icons are muted gray with brand hover.
+
 ## 0.10.0
 
 Visual parity with live MojaBoard. No API changes; every app that upgrades will look different.

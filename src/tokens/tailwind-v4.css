@@ -47,6 +47,10 @@
   --color-danger: rgb(var(--ui-danger));
   --color-info: rgb(var(--ui-info));
 
+  --color-settings-active-bg: rgb(var(--ui-settings-active-bg));
+  --color-settings-active-border: rgb(var(--ui-settings-active-border));
+  --color-settings-active-text: rgb(var(--ui-settings-active-text));
+
   /* Font family */
   --font-sans: var(--ui-font-sans);
 

@@ -9,6 +9,8 @@ export interface FieldProps {
   /** Optional metadata aligned to the right of the label row (e.g. "Optional", character counter). */
   labelRight?: React.ReactNode;
   hint?: React.ReactNode;
+  /** Concise inline supporting copy below the control (used in settings forms for operational nuance). */
+  description?: React.ReactNode;
   error?: React.ReactNode;
   required?: boolean;
   htmlFor?: string;
@@ -17,7 +19,7 @@ export interface FieldProps {
 }
 
 /** Label (with optional hover help icon and right-aligned metadata), control, and error text. */
-export function Field({ label, labelRight, hint, error, required, htmlFor, className, children }: FieldProps) {
+export function Field({ label, labelRight, hint, description, error, required, htmlFor, className, children }: FieldProps) {
   return (
     <div className={cn("flex flex-col gap-1.5", className)}>
       {label || labelRight ? (
@@ -53,6 +55,8 @@ export function Field({ label, labelRight, hint, error, required, htmlFor, class
         <p role="alert" className="text-small text-danger">
           {error}
         </p>
+      ) : description ? (
+        <p className="text-small leading-relaxed text-muted-foreground">{description}</p>
       ) : null}
     </div>
   );

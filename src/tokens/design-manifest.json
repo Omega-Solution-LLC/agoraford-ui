@@ -1,6 +1,6 @@
 {
   "$comment": "Machine-readable design contract. tokens.css must match these values; scripts/check-manifest.mjs fails the build when they drift. Apps never read this file directly; they use the Tailwind preset and the library components.",
-  "version": "0.10.0",
+  "version": "0.11.0",
   "typeRoles": {
     "title":    { "token": "--ui-text-title",    "size": "24px",   "weight": 700, "lineHeight": "32px" },
     "section":  { "token": "--ui-text-section",  "size": "22px",   "weight": 700, "lineHeight": "28px" },
@@ -26,6 +26,17 @@
       "Tabs are DetailTabs or DetailSheet tabs (underline), never segmented pills",
       "Field labels are small/medium/muted, values are body/medium",
       "Rail rows always live inside RailRows (gap-3), never a bare div"
+    ]
+  },
+  "settingsPage": {
+    "anatomy": ["nav-rail", "page-header", "status-banner", "annotated-sections", "footer"],
+    "sectionSplit": "md:grid-cols-3 (description col-span-1, controls col-span-2) inside divide-y divide-border",
+    "rules": [
+      "Left SettingsLayout rail (256px, right hairline) uses two-line SettingsNavItem cards with green active fill",
+      "Right pane is max-w-4xl with SettingsPageHeader and a bottom hairline divider",
+      "Sections use SettingsSection (1/3 title + plain-English description left, 2/3 stacked controls right) separated by divide-y hairlines, never Card-per-section",
+      "Controls stack in 1 column (2-column sub-grid only for paired short fields); never place Switch toggles in multi-column grids",
+      "Primary save action sits at the bottom-right in SettingsFooter, never hidden until dirty in PageHeader"
     ]
   }
 }

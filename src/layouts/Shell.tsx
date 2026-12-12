@@ -124,18 +124,55 @@ export function AuthLayout({ brand, children, className }: AuthLayoutProps) {
 }
 
 export interface SettingsLayoutProps {
-  /** Side list of settings sections. */
+  /** Optional heading rendered above the left section list (e.g. "Settings"). */
+  title?: React.ReactNode;
+  /** Optional subtitle rendered under the heading (e.g. "Manage subscriber settings"). */
+  subtitle?: React.ReactNode;
+  /** Accessible name for the left navigation landmark. */
+  navLabel?: string;
+  /** Side list of settings sections (typically `SettingsNavItem` nodes). */
   nav: React.ReactNode;
+  /** Constrain the right pane to `max-w-4xl` for readable forms (default `true`). */
+  constrainContent?: boolean;
   children: React.ReactNode;
   className?: string;
+  contentClassName?: string;
 }
 
-/** Two-column settings page: section list on the left, form on the right. Stacks on mobile. */
-export function SettingsLayout({ nav, children, className }: SettingsLayoutProps) {
+/**
+ * Two-column settings workspace matching live MojaBoard:
+ * 256px sticky left navigation rail with right hairline divider, and a `max-w-4xl` content column on the right.
+ * Stacks cleanly on mobile.
+ */
+export function SettingsLayout({
+  title,
+  subtitle,
+  navLabel,
+  nav,
+  constrainContent = true,
+  children,
+  className,
+  contentClassName,
+}: SettingsLayoutProps) {
   return (
-    <div className={cn("grid gap-6 md:grid-cols-[220px_minmax(0,1fr)]", className)}>
-      <aside className="flex flex-col gap-1">{nav}</aside>
-      <div className="flex min-w-0 flex-col gap-6">{children}</div>
+    <div className={cn("flex flex-col gap-6 md:flex-row md:items-start", className)}>
+      <aside
+        aria-label={navLabel}
+        className="flex w-full shrink-0 flex-col gap-4 self-start md:sticky md:top-0 md:w-64 md:border-r md:border-border md:pr-6"
+      >
+        {title || subtitle ? (
+          <div className="flex flex-col gap-1 pb-1">
+            {title ? <h2 className="font-sans text-section font-bold text-foreground">{title}</h2> : null}
+            {subtitle ? <p className="font-sans text-body text-muted-foreground">{subtitle}</p> : null}
+          </div>
+        ) : null}
+        <div className="flex flex-col gap-2">{nav}</div>
+      </aside>
+      <div className={cn("min-w-0 flex-1", contentClassName)}>
+        <div className={cn("flex w-full flex-col gap-6", constrainContent && "mx-auto max-w-4xl")}>
+          {children}
+        </div>
+      </div>
     </div>
   );
 }
