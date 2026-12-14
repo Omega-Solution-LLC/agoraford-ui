@@ -139,7 +139,7 @@ Rules for detail pages:
 Use `DataTable` for any list of records. Every table is checked against the seven-point contract below.
 
 ```tsx
-const [visibility, setVisibility] = useColumnVisibility("matters.table.columns");
+const [visibility, setVisibility, order, setOrder] = useColumnVisibility("matters.table.columns");
 
 <DataTable
   columns={columns}
@@ -148,6 +148,8 @@ const [visibility, setVisibility] = useColumnVisibility("matters.table.columns")
   loading={isLoading}
   columnVisibility={visibility}
   onColumnVisibilityChange={setVisibility}
+  columnOrder={order}
+  onColumnOrderChange={setOrder}
   emptyState={<EmptyState title={t("matters.empty")} />}
   footer={<TablePagination page={page} pageSize={size} total={total} onPageChange={setPage} onPageSizeChange={setSize} labels={paginationLabels} />}
 />
@@ -183,6 +185,7 @@ The table contract:
 5. **Sorting** on every column with a meaningful order. Server-paginated tables sort on the server.
 6. **Pagination footer** with `TablePagination`, 32px controls.
 7. **Header and body parity.** Captions uppercase, no clipped first column, no wrapped text in action cells.
+8. **Column reorder.** Headers drag to reorder by default; sticky Actions and `meta: { reorderable: false }` columns stay pinned. Wire `columnOrder`/`onColumnOrderChange` from `useColumnVisibility` (with `ColumnVisibilityMenu` `order`/`onOrderChange`) so the choice persists. `columnReorder={false}` pins the defined order for tables whose layout is fixed.
 
 Column rules: status uses `StatusBadge`; dates use one format across the app; numbers are right-aligned with `tabular-nums`; long text truncates with a title tooltip.
 

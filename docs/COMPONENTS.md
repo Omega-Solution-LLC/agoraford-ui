@@ -249,11 +249,16 @@ TanStack Table v8 wrapper with sorting, loading, empty and footer slots.
 | `footer` | `ReactNode` | Put `TablePagination` here. |
 | `getRowId` | `(row, index) => string` | Stable row ids. |
 | `columnVisibility` / `onColumnVisibilityChange` | TanStack state | Controlled column visibility. |
+| `columnOrder` / `onColumnOrderChange` | `string[]` / TanStack state | Controlled column order. Pair with `useColumnVisibility` to persist across reloads. Omit both to let header dragging reorder internally. |
+| `columnReorder` | `boolean` (default `true`) | Drag column headers to reorder (Arrow Left/Right on the grip for keyboard users). Set `false` to pin the defined order. |
 
 Column `meta` options (declared by the library):
 
-- `meta: { sticky: "right" }` pins the column. Use it for **Actions**.
+- `meta: { sticky: "right" }` pins the column. Use it for **Actions**. Pinned columns never reorder.
 - `meta: { align: "right" }` right-aligns header and cells. Use it for numbers and actions.
+- `meta: { reorderable: false }` keeps a column in place while other headers drag (identity/selection columns).
+
+Header dragging reorders every free column among itself: sticky and `reorderable: false` columns keep their slots, hidden columns keep their relative order, and dropping on the left/right half of a header inserts before/after it. Sorting clicks are unchanged. Grouped (multi-row) headers do not drag.
 
 ### RowActions
 
@@ -268,11 +273,12 @@ Icon-only row actions with tooltips. Extra actions move into a kebab menu.
 ### ColumnVisibilityMenu and useColumnVisibility
 
 ```tsx
-const [visibility, setVisibility] = useColumnVisibility("matters.table.columns");
-<ColumnVisibilityMenu columns={cols} visibility={visibility} onChange={setVisibility} labels={{ button: "Columns", reset: "Reset" }} />
+const [visibility, setVisibility, order, setOrder] = useColumnVisibility("matters.table.columns");
+<ColumnVisibilityMenu columns={cols} visibility={visibility} onChange={setVisibility} order={order} onOrderChange={setOrder} labels={{ button: "Columns", reset: "Reset" }} />
+<DataTable columns={columns} data={rows} labels={labels} columnVisibility={visibility} onColumnVisibilityChange={setVisibility} columnOrder={order} onColumnOrderChange={setOrder} />
 ```
 
-- `useColumnVisibility(storageKey, initial?)` returns `[visibility, update]` and persists the choice in `localStorage`. Use one key per table.
+- `useColumnVisibility(storageKey, initial?, initialOrder?)` returns `[visibility, update, order, updateOrder]` and persists visibility and order in `localStorage`. Use one key per table. Pass `order`/`updateOrder` to both the menu and `DataTable` so header drags, menu reordering and reloads all agree.
 - `ColumnOption` is `{ id; label; locked? }`. Lock the identity column and Actions.
 
 ### TablePagination

@@ -780,6 +780,17 @@ function cellMeta(meta, kind) {
     meta?.sticky === "left" && cn("sticky left-0 border-r border-border", kind === "head" ? "z-sticky bg-table-header" : "bg-surface group-hover:bg-surface-muted")
   );
 }
+function reorderIds(fullIds, lockedIds, id, targetId, position) {
+  const freeIds = fullIds.filter((columnId) => !lockedIds.has(columnId));
+  const fromIndex = freeIds.indexOf(id);
+  const targetIndex = freeIds.indexOf(targetId);
+  if (fromIndex === -1 || targetIndex === -1) return null;
+  const [moved] = freeIds.splice(fromIndex, 1);
+  const insertAt = freeIds.indexOf(targetId) + (position === "after" ? 1 : 0);
+  freeIds.splice(insertAt, 0, moved);
+  let freeCursor = 0;
+  return fullIds.map((columnId) => lockedIds.has(columnId) ? columnId : freeIds[freeCursor++]);
+}
 function DataTable({
   columns,
   data,
@@ -793,16 +804,21 @@ function DataTable({
   onColumnVisibilityChange,
   columnOrder,
   onColumnOrderChange,
+  columnReorder = true,
   className
 }) {
   const [sorting, setSorting] = React17.useState([]);
+  const [internalColumnOrder, setInternalColumnOrder] = React17.useState([]);
+  const [draggedId, setDraggedId] = React17.useState(null);
+  const [dropTarget, setDropTarget] = React17.useState(null);
+  const effectiveColumnOrder = columnOrder && columnOrder.length > 0 ? columnOrder : internalColumnOrder;
   const table = useReactTable({
     data,
     columns,
     state: {
       sorting,
       ...columnVisibility ? { columnVisibility } : {},
-      ...columnOrder && columnOrder.length > 0 ? { columnOrder } : {}
+      ...effectiveColumnOrder.length > 0 ? { columnOrder: effectiveColumnOrder } : {}
     },
     onSortingChange: setSorting,
     onColumnVisibilityChange,
@@ -813,13 +829,49 @@ function DataTable({
   });
   const colCount = table.getVisibleLeafColumns().length;
   const rows = table.getRowModel().rows;
+  const lockedColumnIds = React17.useMemo(() => {
+    const locked = /* @__PURE__ */ new Set();
+    for (const column of table.getAllLeafColumns()) {
+      if (column.columnDef.meta?.sticky || column.columnDef.meta?.reorderable === false) locked.add(column.id);
+    }
+    return locked;
+  }, [table, columns]);
+  const isReorderable = (columnId) => columnReorder && table.getHeaderGroups().length <= 1 && !lockedColumnIds.has(columnId) && table.getColumn(columnId)?.columns.length === 0;
+  const commitColumnOrder = (next) => {
+    if (!columnOrder || columnOrder.length === 0) setInternalColumnOrder(next);
+    onColumnOrderChange?.(next);
+  };
+  const moveColumn = (sourceId, targetId, position) => {
+    if (sourceId === targetId) return;
+    const next = reorderIds(table.getAllLeafColumns().map((c) => c.id), lockedColumnIds, sourceId, targetId, position);
+    if (next) commitColumnOrder(next);
+  };
+  const moveColumnByOffset = (id, offset) => {
+    const freeIds = table.getAllLeafColumns().map((c) => c.id).filter((columnId) => !lockedColumnIds.has(columnId));
+    const index = freeIds.indexOf(id);
+    const targetId = freeIds[index + offset];
+    if (index === -1 || !targetId) return;
+    moveColumn(id, targetId, offset === 1 ? "after" : "before");
+  };
+  const clearDragState = () => {
+    setDraggedId(null);
+    setDropTarget(null);
+  };
+  const dropPositionFor = (event) => {
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (rect.width <= 0) return "after";
+    return event.clientX > rect.left + rect.width / 2 ? "after" : "before";
+  };
   return /* @__PURE__ */ jsxs("div", { className: cn("flex flex-col gap-3", className), children: [
     /* @__PURE__ */ jsx("div", { className: "overflow-x-auto rounded-card border border-border bg-surface", children: /* @__PURE__ */ jsxs("table", { className: "w-full border-collapse font-sans text-body", children: [
       /* @__PURE__ */ jsx("thead", { className: "sticky top-0 z-sticky border-b border-border bg-table-header text-muted-foreground", children: table.getHeaderGroups().map((hg) => /* @__PURE__ */ jsx("tr", { children: hg.headers.map((header) => {
         const sortable = header.column.getCanSort();
         const dir = header.column.getIsSorted();
         const sortLabel = dir === "asc" ? labels.sortDescending : labels.sortAscending;
-        return /* @__PURE__ */ jsx("th", { className: cn("whitespace-nowrap p-2 text-left text-small font-semibold uppercase tracking-wider text-muted-foreground", cellMeta(header.column.columnDef.meta, "head")), children: header.isPlaceholder ? null : sortable ? /* @__PURE__ */ jsxs(
+        const reorderable = !header.isPlaceholder && isReorderable(header.column.id);
+        const isDropTarget = reorderable && dropTarget?.id === header.column.id && draggedId !== header.column.id;
+        const gripLabel = labels.reorderColumn ?? (typeof header.column.columnDef.header === "string" ? `Reorder ${header.column.columnDef.header} column` : "Reorder column");
+        const headerContent = sortable ? /* @__PURE__ */ jsxs(
           "button",
           {
             type: "button",
@@ -831,7 +883,68 @@ function DataTable({
               dir === "asc" ? /* @__PURE__ */ jsx(ArrowUp, { className: "size-3.5", "aria-hidden": "true" }) : dir === "desc" ? /* @__PURE__ */ jsx(ArrowDown, { className: "size-3.5", "aria-hidden": "true" }) : /* @__PURE__ */ jsx(ArrowUpDown, { className: "size-3.5 opacity-60", "aria-hidden": "true" })
             ]
           }
-        ) : flexRender(header.column.columnDef.header, header.getContext()) }, header.id);
+        ) : flexRender(header.column.columnDef.header, header.getContext());
+        return /* @__PURE__ */ jsx(
+          "th",
+          {
+            draggable: reorderable,
+            onDragStart: reorderable ? (e) => {
+              setDraggedId(header.column.id);
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", header.column.id);
+            } : void 0,
+            onDragOver: reorderable ? (e) => {
+              if (!draggedId) return;
+              e.preventDefault();
+              e.dataTransfer.dropEffect = "move";
+              const position = dropPositionFor(e);
+              if (dropTarget?.id !== header.column.id || dropTarget.position !== position) {
+                setDropTarget({ id: header.column.id, position });
+              }
+            } : void 0,
+            onDragLeave: reorderable ? () => {
+              if (dropTarget?.id === header.column.id) setDropTarget(null);
+            } : void 0,
+            onDrop: reorderable ? (e) => {
+              e.preventDefault();
+              const sourceId = draggedId || e.dataTransfer.getData("text/plain");
+              if (sourceId) moveColumn(sourceId, header.column.id, dropPositionFor(e));
+              clearDragState();
+            } : void 0,
+            onDragEnd: reorderable ? clearDragState : void 0,
+            style: isDropTarget ? { boxShadow: dropTarget.position === "before" ? "inset 2px 0 0 0 rgb(var(--ui-brand))" : "inset -2px 0 0 0 rgb(var(--ui-brand))" } : void 0,
+            className: cn(
+              "whitespace-nowrap p-2 text-left text-small font-semibold uppercase tracking-wider text-muted-foreground",
+              cellMeta(header.column.columnDef.meta, "head"),
+              reorderable && "group/header cursor-grab active:cursor-grabbing",
+              reorderable && draggedId === header.column.id && "opacity-50",
+              isDropTarget && "bg-brand/10"
+            ),
+            children: header.isPlaceholder ? null : reorderable ? /* @__PURE__ */ jsxs("span", { className: "inline-flex items-center gap-1", children: [
+              /* @__PURE__ */ jsx(
+                "button",
+                {
+                  type: "button",
+                  "aria-label": gripLabel,
+                  title: gripLabel,
+                  onKeyDown: (e) => {
+                    if (e.key === "ArrowLeft") {
+                      e.preventDefault();
+                      moveColumnByOffset(header.column.id, -1);
+                    } else if (e.key === "ArrowRight") {
+                      e.preventDefault();
+                      moveColumnByOffset(header.column.id, 1);
+                    }
+                  },
+                  className: "inline-flex size-4 shrink-0 cursor-grab items-center justify-center text-muted-foreground opacity-0 transition-opacity hover:text-foreground focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand group-hover/header:opacity-100 group-focus-within/header:opacity-100 active:cursor-grabbing",
+                  children: /* @__PURE__ */ jsx(Grip, { className: "size-3.5", strokeWidth: 1.5, "aria-hidden": "true" })
+                }
+              ),
+              headerContent
+            ] }) : headerContent
+          },
+          header.id
+        );
       }) }, hg.id)) }),
       /* @__PURE__ */ jsx("tbody", { children: loading ? Array.from({ length: loadingRows }).map((_, i) => /* @__PURE__ */ jsx("tr", { className: "border-t border-border", children: Array.from({ length: colCount }).map((__, j) => /* @__PURE__ */ jsx("td", { className: "px-2 py-1.5", children: /* @__PURE__ */ jsx(Skeleton, { className: "h-4 w-full" }) }, j)) }, `sk-${i}`)) : rows.length === 0 ? /* @__PURE__ */ jsx("tr", { children: /* @__PURE__ */ jsx("td", { colSpan: colCount, className: "px-4 py-10 text-center text-muted-foreground", children: emptyState ?? labels.empty }) }) : rows.map((row) => /* @__PURE__ */ jsx("tr", { className: "group border-t border-border hover:bg-surface-muted", children: row.getVisibleCells().map((cell) => /* @__PURE__ */ jsx("td", { className: cn("px-2 py-1.5 align-middle text-foreground", cellMeta(cell.column.columnDef.meta, "cell")), children: flexRender(cell.column.columnDef.cell, cell.getContext()) }, cell.id)) }, row.id)) })
     ] }) }),
@@ -1092,6 +1205,10 @@ function ColumnVisibilityMenu({
 function useColumnVisibility(storageKey, initial = {}, initialOrder = []) {
   const [visibility, setVisibility] = React17.useState(initial);
   const [order, setOrder] = React17.useState(initialOrder);
+  const visibilityRef = React17.useRef(visibility);
+  visibilityRef.current = visibility;
+  const orderRef = React17.useRef(order);
+  orderRef.current = order;
   React17.useEffect(() => {
     try {
       const raw = window.localStorage.getItem(storageKey);
@@ -1103,9 +1220,11 @@ function useColumnVisibility(storageKey, initial = {}, initialOrder = []) {
   }, [storageKey]);
   const update = React17.useCallback(
     (next) => {
-      setVisibility(next);
+      const value = typeof next === "function" ? next(visibilityRef.current) : next;
+      visibilityRef.current = value;
+      setVisibility(value);
       try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
+        window.localStorage.setItem(storageKey, JSON.stringify(value));
       } catch {
       }
     },
@@ -1113,9 +1232,11 @@ function useColumnVisibility(storageKey, initial = {}, initialOrder = []) {
   );
   const updateOrder = React17.useCallback(
     (nextOrder) => {
-      setOrder(nextOrder);
+      const value = typeof nextOrder === "function" ? nextOrder(orderRef.current) : nextOrder;
+      orderRef.current = value;
+      setOrder(value);
       try {
-        window.localStorage.setItem(`${storageKey}.order`, JSON.stringify(nextOrder));
+        window.localStorage.setItem(`${storageKey}.order`, JSON.stringify(value));
       } catch {
       }
     },

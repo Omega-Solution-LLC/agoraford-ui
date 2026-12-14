@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { ColumnDef } from "@tanstack/react-table";
 import { Eye, Pencil, Trash2 } from "lucide-react";
-import { DataTable, EmptyState, RowActions, StatusBadge, TablePagination } from "../index";
+import { ColumnVisibilityMenu, DataTable, EmptyState, RowActions, StatusBadge, TablePagination, useColumnVisibility } from "../index";
 
 type Row = { id: string; name: string; status: "open" | "closed"; amount: number };
 
@@ -68,6 +68,41 @@ export const Empty: Story = {
     emptyState: <EmptyState title="No matters yet" description="Create a matter to get started." />,
   },
 };
+
+/** Drag a column header (or use Arrow Left/Right on its grip) to reorder; order persists and stays in sync with the Columns menu. The sticky Actions column never moves. */
+function ReorderableTable() {
+  const [visibility, setVisibility, order, setOrder] = useColumnVisibility("story.datatable.columns");
+  return (
+    <div className="flex flex-col gap-3">
+      <div className="flex justify-end">
+        <ColumnVisibilityMenu
+          columns={[
+            { id: "name", label: "Name", locked: true },
+            { id: "status", label: "Status" },
+            { id: "amount", label: "Amount" },
+            { id: "actions", label: "Actions", locked: true },
+          ]}
+          visibility={visibility}
+          onChange={setVisibility}
+          order={order}
+          onOrderChange={setOrder}
+          labels={{ button: "Columns", selectedCount: (n) => `${n} columns selected`, reset: "Reset columns" }}
+        />
+      </div>
+      <DataTable
+        columns={columns}
+        data={rows}
+        labels={labels}
+        columnVisibility={visibility}
+        onColumnVisibilityChange={setVisibility}
+        columnOrder={order}
+        onColumnOrderChange={setOrder}
+      />
+    </div>
+  );
+}
+
+export const ColumnReorder: Story = { render: () => <ReorderableTable /> };
 
 export const WithPagination: Story = {
   args: {

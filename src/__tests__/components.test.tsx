@@ -170,6 +170,126 @@ describe("DataTable and states", () => {
     );
     expect(screen.getByText("Nothing yet")).toBeTruthy();
   });
+
+  describe("column reorder", () => {
+    const labels = { empty: "No matters", sortAscending: "Sort ascending", sortDescending: "Sort descending" };
+    const reorderColumns = [
+      { accessorKey: "name", header: "Name" },
+      { accessorKey: "status", header: "Status" },
+      { accessorKey: "amount", header: "Amount" },
+      { id: "actions", header: "Actions", enableSorting: false, meta: { sticky: "right" as const }, cell: () => "row actions" },
+    ];
+    const reorderData = [{ name: "Harbour lease", status: "Open", amount: 12000 }];
+    const headerTexts = () => [...document.querySelectorAll("thead th")].map((th) => th.textContent?.trim());
+    const headerCell = (text: string) => [...document.querySelectorAll("thead th")].find((th) => th.textContent?.trim() === text) as HTMLElement;
+    const dataTransfer = (sourceId = "name") => ({
+      effectAllowed: "",
+      dropEffect: "",
+      setData: vi.fn(),
+      getData: vi.fn(() => sourceId),
+    });
+
+    it("dragging a header reorders columns and cells when uncontrolled", () => {
+      const onColumnOrderChange = vi.fn();
+      render(<DataTable columns={reorderColumns} data={reorderData} labels={labels} onColumnOrderChange={onColumnOrderChange} />);
+      expect(headerTexts()).toEqual(["Name", "Status", "Amount", "Actions"]);
+
+      fireEvent.dragStart(headerCell("Name"), { dataTransfer: dataTransfer() });
+      fireEvent.dragOver(headerCell("Amount"), { dataTransfer: dataTransfer() });
+      fireEvent.drop(headerCell("Amount"), { dataTransfer: dataTransfer() });
+
+      expect(onColumnOrderChange).toHaveBeenCalledWith(["status", "amount", "name", "actions"]);
+      expect(headerTexts()).toEqual(["Status", "Amount", "Name", "Actions"]);
+      expect([...document.querySelectorAll("tbody td")].map((td) => td.textContent)).toEqual(["Open", "12000", "Harbour lease", "row actions"]);
+    });
+
+    it("dropping on the left half inserts before the target", () => {
+      render(<DataTable columns={reorderColumns} data={reorderData} labels={labels} />);
+      const amount = headerCell("Amount");
+      amount.getBoundingClientRect = () => ({ left: 0, width: 100, top: 0, bottom: 0, right: 100, height: 0, x: 0, y: 0, toJSON: () => ({}) }) as DOMRect;
+
+      fireEvent.dragStart(headerCell("Name"), { dataTransfer: dataTransfer() });
+      fireEvent.drop(amount, { dataTransfer: dataTransfer(), clientX: 10 });
+
+      expect(headerTexts()).toEqual(["Status", "Name", "Amount", "Actions"]);
+    });
+
+    it("calls onColumnOrderChange when controlled and leaves rendering to the owner", () => {
+      const onColumnOrderChange = vi.fn();
+      render(
+        <DataTable
+          columns={reorderColumns}
+          data={reorderData}
+          labels={labels}
+          columnOrder={["name", "status", "amount", "actions"]}
+          onColumnOrderChange={onColumnOrderChange}
+        />,
+      );
+
+      fireEvent.dragStart(headerCell("Name"), { dataTransfer: dataTransfer() });
+      fireEvent.drop(headerCell("Amount"), { dataTransfer: dataTransfer() });
+
+      expect(onColumnOrderChange).toHaveBeenCalledWith(["status", "amount", "name", "actions"]);
+      expect(headerTexts()).toEqual(["Name", "Status", "Amount", "Actions"]);
+    });
+
+    it("never drags or accepts drops on sticky and meta-locked columns", () => {
+      const onColumnOrderChange = vi.fn();
+      render(
+        <DataTable
+          columns={[
+            { accessorKey: "name", header: "Name" },
+            { accessorKey: "status", header: "Status", meta: { reorderable: false } },
+            { accessorKey: "amount", header: "Amount" },
+            { id: "actions", header: "Actions", enableSorting: false, meta: { sticky: "right" as const }, cell: () => "row actions" },
+          ]}
+          data={reorderData}
+          labels={labels}
+          onColumnOrderChange={onColumnOrderChange}
+        />,
+      );
+
+      expect(headerCell("Actions").getAttribute("draggable")).toBe("false");
+      expect(headerCell("Status").getAttribute("draggable")).toBe("false");
+      expect(screen.getAllByRole("button", { name: /Reorder/ })).toHaveLength(2);
+
+      fireEvent.dragStart(headerCell("Name"), { dataTransfer: dataTransfer() });
+      fireEvent.drop(headerCell("Actions"), { dataTransfer: dataTransfer() });
+      fireEvent.dragStart(headerCell("Name"), { dataTransfer: dataTransfer() });
+      fireEvent.drop(headerCell("Status"), { dataTransfer: dataTransfer() });
+
+      expect(onColumnOrderChange).not.toHaveBeenCalled();
+      expect(headerTexts()).toEqual(["Name", "Status", "Amount", "Actions"]);
+    });
+
+    it("moves a column with ArrowRight on the drag handle, without crossing locked columns", () => {
+      render(<DataTable columns={reorderColumns} data={reorderData} labels={labels} />);
+      expect(screen.getAllByRole("button", { name: /Reorder/ })).toHaveLength(3);
+
+      fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Name column" }), { key: "ArrowRight" });
+      expect(headerTexts()).toEqual(["Status", "Name", "Amount", "Actions"]);
+
+      fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Name column" }), { key: "ArrowRight" });
+      expect(headerTexts()).toEqual(["Status", "Amount", "Name", "Actions"]);
+
+      // Last free column: ArrowRight is a no-op and never crosses the sticky Actions column.
+      fireEvent.keyDown(screen.getByRole("button", { name: "Reorder Name column" }), { key: "ArrowRight" });
+      expect(headerTexts()).toEqual(["Status", "Amount", "Name", "Actions"]);
+    });
+
+    it("renders exactly as before when columnReorder is false", () => {
+      render(<DataTable columns={reorderColumns} data={reorderData} labels={labels} columnReorder={false} />);
+      expect(screen.queryAllByRole("button", { name: /Reorder/ })).toHaveLength(0);
+      expect([...document.querySelectorAll("thead th")].every((th) => th.getAttribute("draggable") === "false")).toBe(true);
+      expect(headerTexts()).toEqual(["Name", "Status", "Amount", "Actions"]);
+    });
+
+    it("still sorts on header click", () => {
+      render(<DataTable columns={reorderColumns} data={reorderData} labels={labels} />);
+      fireEvent.click(screen.getAllByRole("button", { name: "Sort ascending" })[0]);
+      expect(screen.getAllByRole("button", { name: "Sort descending" })).toHaveLength(1);
+    });
+  });
 });
 
 describe("Dialogs and layout", () => {

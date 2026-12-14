@@ -328,10 +328,16 @@ export function ColumnVisibilityMenu({
 /**
  * Column visibility and order that survive reloads. `storageKey` must be unique per table
  * (e.g. "coi-register.columns"). Falls back to in-memory when storage is blocked.
+ * The setters accept a value or an updater, so pass them straight to `DataTable`
+ * (`onColumnVisibilityChange` / `onColumnOrderChange`) and `ColumnVisibilityMenu`.
  */
 export function useColumnVisibility(storageKey: string, initial: Record<string, boolean> = {}, initialOrder: string[] = []) {
   const [visibility, setVisibility] = React.useState<Record<string, boolean>>(initial);
   const [order, setOrder] = React.useState<string[]>(initialOrder);
+  const visibilityRef = React.useRef(visibility);
+  visibilityRef.current = visibility;
+  const orderRef = React.useRef(order);
+  orderRef.current = order;
 
   React.useEffect(() => {
     try {
@@ -344,11 +350,15 @@ export function useColumnVisibility(storageKey: string, initial: Record<string, 
     }
   }, [storageKey]);
 
+  // Setters accept a plain value or a TanStack-style updater, so they plug straight
+  // into DataTable's onColumnVisibilityChange / onColumnOrderChange (OnChangeFn).
   const update = React.useCallback(
-    (next: Record<string, boolean>) => {
-      setVisibility(next);
+    (next: Record<string, boolean> | ((old: Record<string, boolean>) => Record<string, boolean>)) => {
+      const value = typeof next === "function" ? next(visibilityRef.current) : next;
+      visibilityRef.current = value;
+      setVisibility(value);
       try {
-        window.localStorage.setItem(storageKey, JSON.stringify(next));
+        window.localStorage.setItem(storageKey, JSON.stringify(value));
       } catch {
         /* storage unavailable */
       }
@@ -357,10 +367,12 @@ export function useColumnVisibility(storageKey: string, initial: Record<string, 
   );
 
   const updateOrder = React.useCallback(
-    (nextOrder: string[]) => {
-      setOrder(nextOrder);
+    (nextOrder: string[] | ((old: string[]) => string[])) => {
+      const value = typeof nextOrder === "function" ? nextOrder(orderRef.current) : nextOrder;
+      orderRef.current = value;
+      setOrder(value);
       try {
-        window.localStorage.setItem(`${storageKey}.order`, JSON.stringify(nextOrder));
+        window.localStorage.setItem(`${storageKey}.order`, JSON.stringify(value));
       } catch {
         /* storage unavailable */
       }

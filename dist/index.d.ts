@@ -319,13 +319,17 @@ interface DataTableLabels {
     /** Read by screen readers on sortable headers. */
     sortAscending: string;
     sortDescending: string;
+    /** Accessible name for the header drag handle. Optional; falls back to English. Translated by the app when given. */
+    reorderColumn?: string;
 }
 declare module "@tanstack/react-table" {
     interface ColumnMeta<TData, TValue> {
-        /** Pin the column. Use "right" for the Actions column so it never scrolls away. */
+        /** Pin the column. Use "right" for the Actions column so it never scrolls away. Pinned columns never reorder. */
         sticky?: "left" | "right";
         /** Right-align header and cells (numbers, actions). */
         align?: "right";
+        /** Set false to keep this column in place while other headers drag (identity/selection columns). */
+        reorderable?: boolean;
     }
 }
 interface DataTableProps<T> {
@@ -344,16 +348,24 @@ interface DataTableProps<T> {
     /** Controlled column visibility. Pair with ColumnVisibilityMenu + useColumnVisibility. */
     columnVisibility?: VisibilityState;
     onColumnVisibilityChange?: OnChangeFn<VisibilityState>;
-    /** Controlled column order (array of column IDs). */
+    /** Controlled column order (array of column IDs). Pair with `useColumnVisibility` to persist across reloads. */
     columnOrder?: string[];
     onColumnOrderChange?: OnChangeFn<string[]>;
+    /**
+     * Drag column headers to reorder (and Arrow Left/Right on the drag handle). Default true.
+     * Works uncontrolled when `columnOrder` is omitted; set false to pin the defined order.
+     * Sticky columns and columns with `meta: { reorderable: false }` never move.
+     */
+    columnReorder?: boolean;
     className?: string;
 }
 /**
  * Data table on TanStack Table. Sticky header, sortable columns, loading skeleton,
  * empty state, horizontal scroll on narrow screens. Sort state is internal.
+ * Column order is internal unless controlled via `columnOrder`; headers drag to
+ * reorder by default (`columnReorder={false}` opts out, sticky/locked columns stay put).
  */
-declare function DataTable<T>({ columns, data, labels, loading, loadingRows, emptyState, footer, getRowId, columnVisibility, onColumnVisibilityChange, columnOrder, onColumnOrderChange, className, }: DataTableProps<T>): React$1.JSX.Element;
+declare function DataTable<T>({ columns, data, labels, loading, loadingRows, emptyState, footer, getRowId, columnVisibility, onColumnVisibilityChange, columnOrder, onColumnOrderChange, columnReorder, className, }: DataTableProps<T>): React$1.JSX.Element;
 
 interface RowAction {
     key: string;
@@ -409,8 +421,10 @@ declare function ColumnVisibilityMenu({ columns, visibility, onChange, order, on
 /**
  * Column visibility and order that survive reloads. `storageKey` must be unique per table
  * (e.g. "coi-register.columns"). Falls back to in-memory when storage is blocked.
+ * The setters accept a value or an updater, so pass them straight to `DataTable`
+ * (`onColumnVisibilityChange` / `onColumnOrderChange`) and `ColumnVisibilityMenu`.
  */
-declare function useColumnVisibility(storageKey: string, initial?: Record<string, boolean>, initialOrder?: string[]): readonly [Record<string, boolean>, (next: Record<string, boolean>) => void, string[], (nextOrder: string[]) => void];
+declare function useColumnVisibility(storageKey: string, initial?: Record<string, boolean>, initialOrder?: string[]): readonly [Record<string, boolean>, (next: Record<string, boolean> | ((old: Record<string, boolean>) => Record<string, boolean>)) => void, string[], (nextOrder: string[] | ((old: string[]) => string[])) => void];
 interface TablePaginationProps {
     page: number;
     pageSize: number;

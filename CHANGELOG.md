@@ -2,6 +2,12 @@
 
 All notable changes to `@agoraford/ui`. Apps pin an exact tag, never a branch.
 
+## 0.12.0
+
+- New: `DataTable` column headers drag to reorder (drop indicator on the target edge, Arrow Left/Right on the grip for keyboard users). Works uncontrolled, or controlled via the existing `columnOrder` / `onColumnOrderChange` (pair with `useColumnVisibility` to persist and stay in sync with `ColumnVisibilityMenu`). Sticky columns and `meta: { reorderable: false }` columns never move; hidden columns keep their relative order. `columnReorder={false}` restores the previous fixed-order behaviour exactly. Sorting clicks unchanged. No breaking API changes.
+- New: optional `labels.reorderColumn` on `DataTable` for the drag-handle accessible name (falls back to `Reorder <header> column`).
+- Changed: `useColumnVisibility` setters accept a TanStack-style updater-or-value, so they pass straight to `DataTable` `onColumnVisibilityChange` / `onColumnOrderChange`. Existing value-only callers unchanged.
+
 ## 0.11.0
 
 Settings pattern family. Minor release; no breaking API changes, but visuals change as noted.
