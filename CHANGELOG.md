@@ -2,6 +2,14 @@
 
 All notable changes to `@agoraford/ui`. Apps pin an exact tag, never a branch.
 
+## 0.13.0
+
+- Changed: `Stepper` inactive steps now match live MojaBoard `Step` exactly, via new `--ui-step-inactive-{bg,icon,label}` tokens (`#F3F4F6`/`#9CA3AF`/`#6B7280` light, `#212529`/`#9EA3AE` dark; border gray-300 light, border token dark). All step labels are medium weight at body size like MojaBoard (was semibold/small, muted-foreground). Visual only; no API changes.
+- Changed: `TableRow` hover background now matches live MojaBoard (foreground at 10% in light, surface-muted `#343A40` in dark; was surface-muted in both). Visual only; no API changes.
+- Changed: `Button` outline variant and `ColumnVisibilityMenu` trigger are now regular weight (400) like select triggers, so toolbar controls (Export, Filters, column selector, selects) share one weight. Primary stays semibold. Visual only; no API changes.
+- Fixed: `Select` trigger value truncates on one line, left-aligned (`min-w-0 flex-1 truncate`), instead of wrapping to two centered lines and growing the control past `h-control-md`. Full label remains in the dropdown. Visual only; no API changes.
+- Fixed: `PageHeader` actions stay pinned to the right at narrow widths (title block is now `flex-1`, so a long subtitle wraps inside it instead of pushing actions below it). Visual only; no API changes.
+
 ## 0.12.0
 
 - New: `DataTable` column headers drag to reorder (drop indicator on the target edge, Arrow Left/Right on the grip for keyboard users). Works uncontrolled, or controlled via the existing `columnOrder` / `onColumnOrderChange` (pair with `useColumnVisibility` to persist and stay in sync with `ColumnVisibilityMenu`). Sticky columns and `meta: { reorderable: false }` columns never move; hidden columns keep their relative order. `columnReorder={false}` restores the previous fixed-order behaviour exactly. Sorting clicks unchanged. No breaking API changes.

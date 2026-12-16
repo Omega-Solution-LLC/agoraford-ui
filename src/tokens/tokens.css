@@ -50,6 +50,11 @@
   --ui-settings-active-border: 187 247 208;
   --ui-settings-active-text: 21 128 61;
 
+  /* Stepper inactive (upcoming) step (live mojaboard Step inactive theme: gray-100 bg, gray-400 icon, gray-500 label) */
+  --ui-step-inactive-bg: 243 244 246;    /* #F3F4F6 */
+  --ui-step-inactive-icon: 156 163 175;  /* #9CA3AF */
+  --ui-step-inactive-label: 107 114 128; /* #6B7280 */
+
   /* Typography (live-measured roles) */
   --ui-font-sans: sans-serif; /* live mojaboard uses the system sans-serif */
   --ui-text-title: 24px;          /* weight 700, line 32 */
@@ -134,6 +139,10 @@
   --ui-settings-active-bg: 20 56 38;
   --ui-settings-active-border: 22 101 52;
   --ui-settings-active-text: 74 222 128;
+
+  --ui-step-inactive-bg: 33 37 41;       /* #212529 */
+  --ui-step-inactive-icon: 158 163 174;  /* #9EA3AE */
+  --ui-step-inactive-label: 158 163 174; /* #9EA3AE */
 
   --ui-shadow-card: 0 1px 2px 0 rgb(0 0 0 / 0.3);
 

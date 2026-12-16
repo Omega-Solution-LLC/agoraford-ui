@@ -213,13 +213,13 @@ export function Stepper({ steps, current, onStepClick, label = "Progress steps",
                     "flex size-10 items-center justify-center rounded-pill border-2 font-sans text-small font-semibold transition-colors [&_svg]:size-4",
                     done && "border-success bg-success text-white",
                     active && "border-brand bg-brand text-white",
-                    !active && !done && "border-border-strong bg-surface-muted text-muted-foreground",
+                    !active && !done && "border-border-strong bg-step-inactive-bg text-step-inactive-icon dark:border-border",
                     onStepClick && (done || active) ? "cursor-pointer" : "cursor-default",
                   )}
                 >
                   {done ? <Check aria-hidden="true" /> : step.icon ?? i + 1}
                 </button>
-                <span className={cn("max-w-24 font-sans text-small leading-tight", active || done ? "font-semibold text-foreground" : "text-muted-foreground")}>
+                <span className={cn("max-w-24 font-sans text-body font-medium leading-tight", active || done ? "text-foreground" : "text-step-inactive-label")}>
                   {step.label}
                 </span>
               </li>

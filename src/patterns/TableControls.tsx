@@ -207,7 +207,7 @@ export function ColumnVisibilityMenu({
         aria-expanded={isOpen}
         onClick={() => setIsOpen((prev) => !prev)}
         className={cn(
-          "flex h-control-md w-full items-center justify-between gap-2 rounded-card border bg-surface px-3 font-sans text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          "flex h-control-md w-full items-center justify-between gap-2 rounded-card border bg-surface px-3 font-sans text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
           isOpen ? "border-brand ring-2 ring-brand/20" : "border-border hover:border-border-strong",
         )}
       >

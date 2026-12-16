@@ -63,6 +63,9 @@ export default {
         "settings-active-bg": rgb("settings-active-bg"),
         "settings-active-border": rgb("settings-active-border"),
         "settings-active-text": rgb("settings-active-text"),
+        "step-inactive-bg": rgb("step-inactive-bg"),
+        "step-inactive-icon": rgb("step-inactive-icon"),
+        "step-inactive-label": rgb("step-inactive-label"),
       },
       fontFamily: {
         sans: ["var(--ui-font-sans)"],

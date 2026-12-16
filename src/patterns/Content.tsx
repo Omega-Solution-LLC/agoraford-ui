@@ -18,7 +18,7 @@ export interface PageHeaderProps {
 export function PageHeader({ title, subtitle, breadcrumb, actions, className }: PageHeaderProps) {
   return (
     <header className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
         {breadcrumb}
         <Text variant="title">{title}</Text>
         {subtitle ? <Text variant="subtitle">{subtitle}</Text> : null}

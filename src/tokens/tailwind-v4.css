@@ -51,6 +51,10 @@
   --color-settings-active-border: rgb(var(--ui-settings-active-border));
   --color-settings-active-text: rgb(var(--ui-settings-active-text));
 
+  --color-step-inactive-bg: rgb(var(--ui-step-inactive-bg));
+  --color-step-inactive-icon: rgb(var(--ui-step-inactive-icon));
+  --color-step-inactive-label: rgb(var(--ui-step-inactive-label));
+
   /* Font family */
   --font-sans: var(--ui-font-sans);
 

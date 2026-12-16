@@ -47,7 +47,7 @@ var buttonVariants = cva(
       variant: {
         primary: "bg-brand font-semibold text-white hover:bg-brand-hover",
         secondary: "bg-brand-soft font-medium text-brand hover:bg-brand/20",
-        outline: "border border-border-strong bg-surface font-medium text-foreground hover:bg-surface-muted",
+        outline: "border border-border-strong bg-surface text-foreground hover:bg-surface-muted",
         ghost: "font-medium text-foreground hover:bg-surface-muted",
         danger: "bg-danger font-semibold text-white hover:bg-danger/90",
         link: "font-medium text-brand underline-offset-4 hover:underline"
@@ -175,12 +175,12 @@ function Select({ options, placeholder, invalid, className, id, "aria-label": ar
         "aria-label": ariaLabel,
         "aria-invalid": invalid || void 0,
         className: cn(
-          "inline-flex h-control-md w-full items-center justify-between rounded-control border border-border-strong bg-surface px-3 font-sans text-body text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 aria-[invalid=true]:border-danger data-[placeholder]:text-sidebar-muted",
+          "inline-flex h-control-md w-full items-center justify-between gap-2 rounded-control border border-border-strong bg-surface px-3 font-sans text-body text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand disabled:opacity-50 aria-[invalid=true]:border-danger data-[placeholder]:text-sidebar-muted",
           className
         ),
         children: [
-          /* @__PURE__ */ jsx(SelectPrimitive.Value, { placeholder }),
-          /* @__PURE__ */ jsx(SelectPrimitive.Icon, { asChild: true, children: /* @__PURE__ */ jsx(ChevronDown, { className: "size-4 text-muted-foreground", "aria-hidden": "true" }) })
+          /* @__PURE__ */ jsx(SelectPrimitive.Value, { placeholder, className: "min-w-0 flex-1 truncate text-left" }),
+          /* @__PURE__ */ jsx(SelectPrimitive.Icon, { asChild: true, children: /* @__PURE__ */ jsx(ChevronDown, { className: "size-4 shrink-0 text-muted-foreground", "aria-hidden": "true" }) })
         ]
       }
     ),
@@ -618,7 +618,7 @@ var TableRow = React17.forwardRef(
     "tr",
     {
       ref,
-      className: cn("group transition-colors hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className),
+      className: cn("group transition-colors hover:bg-foreground/10 dark:hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className),
       ...props
     }
   )
@@ -1074,7 +1074,7 @@ function ColumnVisibilityMenu({
         "aria-expanded": isOpen,
         onClick: () => setIsOpen((prev) => !prev),
         className: cn(
-          "flex h-control-md w-full items-center justify-between gap-2 rounded-card border bg-surface px-3 font-sans text-sm font-medium text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
+          "flex h-control-md w-full items-center justify-between gap-2 rounded-card border bg-surface px-3 font-sans text-sm text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand",
           isOpen ? "border-brand ring-2 ring-brand/20" : "border-border hover:border-border-strong"
         ),
         children: [
@@ -1458,7 +1458,7 @@ function ErrorState({ title, description, retryLabel = "Retry", onRetry, classNa
 }
 function PageHeader({ title, subtitle, breadcrumb, actions, className }) {
   return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-end justify-between gap-4", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-1", children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-1", children: [
       breadcrumb,
       /* @__PURE__ */ jsx(Text, { variant: "title", children: title }),
       subtitle ? /* @__PURE__ */ jsx(Text, { variant: "subtitle", children: subtitle }) : null
@@ -2243,13 +2243,13 @@ function Stepper({ steps, current, onStepClick, label = "Progress steps", classN
               "flex size-10 items-center justify-center rounded-pill border-2 font-sans text-small font-semibold transition-colors [&_svg]:size-4",
               done && "border-success bg-success text-white",
               active && "border-brand bg-brand text-white",
-              !active && !done && "border-border-strong bg-surface-muted text-muted-foreground",
+              !active && !done && "border-border-strong bg-step-inactive-bg text-step-inactive-icon dark:border-border",
               onStepClick && (done || active) ? "cursor-pointer" : "cursor-default"
             ),
             children: done ? /* @__PURE__ */ jsx(Check, { "aria-hidden": "true" }) : step.icon ?? i + 1
           }
         ),
-        /* @__PURE__ */ jsx("span", { className: cn("max-w-24 font-sans text-small leading-tight", active || done ? "font-semibold text-foreground" : "text-muted-foreground"), children: step.label })
+        /* @__PURE__ */ jsx("span", { className: cn("max-w-24 font-sans text-body font-medium leading-tight", active || done ? "text-foreground" : "text-step-inactive-label"), children: step.label })
       ] }),
       i < steps.length - 1 ? /* @__PURE__ */ jsx("li", { "aria-hidden": "true", className: cn("mt-5 h-0.5 min-w-4 flex-1", done ? "bg-success" : "bg-border") }) : null
     ] }, step.id);

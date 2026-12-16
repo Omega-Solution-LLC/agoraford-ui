@@ -78,7 +78,7 @@ export const TableRow = React.forwardRef<HTMLTableRowElement, React.HTMLAttribut
   ({ className, ...props }, ref) => (
     <tr
       ref={ref}
-      className={cn("group transition-colors hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className)}
+      className={cn("group transition-colors hover:bg-foreground/10 dark:hover:bg-surface-muted data-[state=selected]:bg-brand-soft", className)}
       {...props}
     />
   ),
