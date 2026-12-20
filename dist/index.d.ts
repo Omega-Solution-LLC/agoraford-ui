@@ -514,7 +514,7 @@ interface PageHeaderProps {
     actions?: React$1.ReactNode;
     className?: string;
 }
-/** Page title block: title (24px, bold), subtitle (14px), actions on the right. */
+/** Page title block: title (24px, bold), subtitle (14px), actions stacked below on mobile and right-aligned from `sm`. */
 declare function PageHeader({ title, subtitle, breadcrumb, actions, className }: PageHeaderProps): React$1.JSX.Element;
 interface FormSectionProps {
     title: React$1.ReactNode;

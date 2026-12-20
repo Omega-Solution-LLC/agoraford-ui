@@ -14,16 +14,16 @@ export interface PageHeaderProps {
   className?: string;
 }
 
-/** Page title block: title (24px, bold), subtitle (14px), actions on the right. */
+/** Page title block: title (24px, bold), subtitle (14px), actions stacked below on mobile and right-aligned from `sm`. */
 export function PageHeader({ title, subtitle, breadcrumb, actions, className }: PageHeaderProps) {
   return (
-    <header className={cn("flex flex-wrap items-end justify-between gap-4", className)}>
-      <div className="flex min-w-0 flex-1 flex-col gap-1">
+    <header className={cn("flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between", className)}>
+      <div className="flex min-w-0 flex-col gap-1 sm:flex-1">
         {breadcrumb}
         <Text variant="title">{title}</Text>
         {subtitle ? <Text variant="subtitle">{subtitle}</Text> : null}
       </div>
-      {actions ? <div className="flex items-center gap-2">{actions}</div> : null}
+      {actions ? <div className="flex flex-wrap items-center gap-2 sm:shrink-0">{actions}</div> : null}
     </header>
   );
 }
@@ -115,7 +115,7 @@ export function StatCard({ tone = "neutral", label, value, hint, icon, progress,
             </span>
           ) : null}
           <div className="flex min-w-0 flex-col">
-            <Text variant="small" className="truncate font-medium text-muted-foreground">
+            <Text variant="small" className="font-medium leading-snug text-muted-foreground [overflow-wrap:anywhere]">
               {label}
             </Text>
             {loading ? (

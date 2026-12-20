@@ -30,7 +30,11 @@ var twMerge = extendTailwindMerge({
     classGroups: {
       // Without this, rounded-card cannot override rounded-control and CSS order decides.
       rounded: [{ rounded: ["control", "card", "panel", "page", "pill"] }],
-      "font-size": [{ text: ["title", "section", "subtitle", "body", "control", "small", "caption"] }]
+      "font-size": [{ text: ["title", "section", "subtitle", "body", "control", "small", "caption"] }],
+      // Custom height/width tokens are not in tailwind-merge's default scales, so
+      // h-auto / w-auto must be registered to override h-control-md / w-control-md.
+      h: [{ h: ["topbar", "control-sm", "control-md", "control-lg"] }],
+      w: [{ w: ["sidebar", "control-sm", "control-md", "control-lg"] }]
     }
   }
 });
@@ -107,7 +111,7 @@ function Field({ label, labelRight, hint, description, error, required, htmlFor,
           label,
           required ? /* @__PURE__ */ jsx("span", { className: "ml-0.5 text-danger", children: "*" }) : null
         ] }),
-        hint ? /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 200, children: /* @__PURE__ */ jsx(Tooltip, { content: hint, children: /* @__PURE__ */ jsx(
+        hint ? /* @__PURE__ */ jsx(TooltipProvider, { delayDuration: 200, children: /* @__PURE__ */ jsx(Tooltip, { content: hint, side: "bottom", children: /* @__PURE__ */ jsx(
           "button",
           {
             type: "button",
@@ -1457,13 +1461,13 @@ function ErrorState({ title, description, retryLabel = "Retry", onRetry, classNa
   ] });
 }
 function PageHeader({ title, subtitle, breadcrumb, actions, className }) {
-  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-wrap items-end justify-between gap-4", className), children: [
-    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-1 flex-col gap-1", children: [
+  return /* @__PURE__ */ jsxs("header", { className: cn("flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between", className), children: [
+    /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col gap-1 sm:flex-1", children: [
       breadcrumb,
       /* @__PURE__ */ jsx(Text, { variant: "title", children: title }),
       subtitle ? /* @__PURE__ */ jsx(Text, { variant: "subtitle", children: subtitle }) : null
     ] }),
-    actions ? /* @__PURE__ */ jsx("div", { className: "flex items-center gap-2", children: actions }) : null
+    actions ? /* @__PURE__ */ jsx("div", { className: "flex flex-wrap items-center gap-2 sm:shrink-0", children: actions }) : null
   ] });
 }
 function FormSection({ title, description, children, className }) {
@@ -1519,7 +1523,7 @@ function StatCard({ tone = "neutral", label, value, hint, icon, progress, loadin
           }
         ) : null,
         /* @__PURE__ */ jsxs("div", { className: "flex min-w-0 flex-col", children: [
-          /* @__PURE__ */ jsx(Text, { variant: "small", className: "truncate font-medium text-muted-foreground", children: label }),
+          /* @__PURE__ */ jsx(Text, { variant: "small", className: "font-medium leading-snug text-muted-foreground [overflow-wrap:anywhere]", children: label }),
           loading ? /* @__PURE__ */ jsx(Skeleton, { className: "mt-1 h-7 w-16" }) : /* @__PURE__ */ jsx("span", { className: "font-sans text-2xl font-bold leading-8 tracking-tight text-foreground tabular-nums", children: value })
         ] })
       ] }),
@@ -1679,7 +1683,7 @@ var NotificationBellButton = React17.forwardRef(
             "span",
             {
               className: cn(
-                "absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 font-sans text-caption font-bold leading-none text-white ring-2",
+                "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 font-sans text-caption font-bold leading-none text-white ring-2",
                 tone === "inverse" ? "ring-sidebar" : "ring-surface"
               ),
               children: badge
@@ -1774,7 +1778,7 @@ function DetailTabs({ items, value, defaultValue, onValueChange, className }) {
       defaultValue: value === void 0 ? defaultValue ?? first : void 0,
       onValueChange,
       children: [
-        /* @__PURE__ */ jsx("div", { className: "overflow-x-auto px-4 pt-2", children: /* @__PURE__ */ jsx(TabsList, { variant: "underline", className: "w-full min-w-max", children: items.map((item) => /* @__PURE__ */ jsx(TabsTrigger, { value: item.value, icon: item.icon, count: item.count, children: item.label }, item.value)) }) }),
+        /* @__PURE__ */ jsx("div", { className: "overflow-x-auto px-4 pt-2", children: /* @__PURE__ */ jsx(TabsList, { variant: "underline", className: "w-full flex-wrap", children: items.map((item) => /* @__PURE__ */ jsx(TabsTrigger, { value: item.value, icon: item.icon, count: item.count, className: "px-2 sm:px-4", children: item.label }, item.value)) }) }),
         items.map((item) => /* @__PURE__ */ jsx(TabsContent, { value: item.value, className: "p-4 md:p-6", children: item.content }, item.value))
       ]
     }

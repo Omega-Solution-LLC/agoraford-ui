@@ -299,7 +299,7 @@ Every list or section has one of these. Never a bare "No data".
 
 ### PageHeader
 
-`title` (required), `subtitle?`, `breadcrumb?`, `actions?`. Renders the title role and right-aligned actions. Pair it with a `Separator` below.
+`title` (required), `subtitle?`, `breadcrumb?`, `actions?`. Renders the title role and right-aligned actions from `sm`; below `sm` the actions stack under the title. Pair it with a `Separator` below.
 
 ### FormSection
 

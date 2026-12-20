@@ -7,10 +7,13 @@ import {
   Button,
   ConfirmDialog,
   DataTable,
+  DetailTabs,
   EmptyState,
   Field,
   IconButton,
   Input,
+  NotificationBellButton,
+  PageHeader,
   SegmentedControl,
   SettingsFooter,
   SettingsGroupList,
@@ -65,6 +68,36 @@ describe("IconButton", () => {
       </TooltipProvider>,
     );
     expect(screen.getByRole("button", { name: "Notifications" })).toBeTruthy();
+  });
+});
+
+describe("Button class merging", () => {
+  it("lets h-auto override the control height token", () => {
+    render(<Button className="h-auto">Tall button</Button>);
+    const button = screen.getByRole("button", { name: "Tall button" });
+    expect(button.className).toContain("h-auto");
+    expect(button.className).not.toContain("h-control-md");
+  });
+});
+
+describe("PageHeader", () => {
+  it("stacks actions below the title on mobile and aligns them right from sm", () => {
+    const { container } = render(
+      <PageHeader title="Conflict of interest register" subtitle="Long subtitle" actions={<button>Export</button>} />,
+    );
+    const header = container.querySelector("header");
+    expect(header?.className).toContain("flex-col");
+    expect(header?.className).toContain("sm:flex-row");
+    expect(header?.lastElementChild?.className).toContain("flex-wrap");
+  });
+});
+
+describe("DetailTabs", () => {
+  it("wraps tabs at narrow widths instead of clipping them horizontally", () => {
+    render(<DetailTabs items={[{ value: "a", label: "Overview", content: "A" }]} />);
+    const list = screen.getByRole("tablist");
+    expect(list.className).toContain("flex-wrap");
+    expect(list.className).not.toContain("min-w-max");
   });
 });
 
@@ -398,5 +431,23 @@ describe("Dialogs and layout", () => {
     expect(screen.getByText("Official registered legal name.")).toBeTruthy();
     fireEvent.click(screen.getByRole("switch", { name: "Allow trusted devices" }));
     expect(onToggle).toHaveBeenCalledWith(false);
+  });
+});
+
+describe("NotificationBellButton", () => {
+  it("offsets the unread badge outside the bell icon", () => {
+    render(<NotificationBellButton unreadCount={98} />);
+    const button = screen.getByRole("button", { name: "Notifications, 98 unread" });
+    const badge = button.querySelector("span");
+    expect(badge?.textContent).toBe("98");
+    expect(badge?.className).toContain("-right-1.5");
+    expect(badge?.className).toContain("-top-1.5");
+    expect(badge?.className).not.toContain("right-1 ");
+  });
+
+  it("caps counts above 99 at 99+", () => {
+    render(<NotificationBellButton unreadCount={120} tone="default" />);
+    expect(screen.getByRole("button", { name: "Notifications, 120 unread" })).toBeTruthy();
+    expect(screen.getByText("99+")).toBeTruthy();
   });
 });

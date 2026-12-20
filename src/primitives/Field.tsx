@@ -32,7 +32,7 @@ export function Field({ label, labelRight, hint, description, error, required, h
               </label>
               {hint ? (
                 <TooltipProvider delayDuration={200}>
-                  <Tooltip content={hint}>
+                  <Tooltip content={hint} side="bottom">
                     <button
                       type="button"
                       aria-label={typeof hint === "string" ? hint : "Field help"}

@@ -122,9 +122,9 @@ export function DetailTabs({ items, value, defaultValue, onValueChange, classNam
         onValueChange={onValueChange}
       >
         <div className="overflow-x-auto px-4 pt-2">
-          <TabsList variant="underline" className="w-full min-w-max">
+          <TabsList variant="underline" className="w-full flex-wrap">
             {items.map((item) => (
-              <TabsTrigger key={item.value} value={item.value} icon={item.icon} count={item.count}>
+              <TabsTrigger key={item.value} value={item.value} icon={item.icon} count={item.count} className="px-2 sm:px-4">
                 {item.label}
               </TabsTrigger>
             ))}

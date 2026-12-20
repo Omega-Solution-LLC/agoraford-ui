@@ -2,6 +2,15 @@
 
 All notable changes to `@agoraford/ui`. Apps pin an exact tag, never a branch.
 
+## 0.13.1
+
+- Fixed: `cn()` now lets standard height/width utilities (`h-auto`, `w-auto`, etc.) override the custom `h-control-*`, `w-control-*`, `h-topbar`, and `w-sidebar` tokens instead of leaving conflicting classes that depend on CSS order.
+- Fixed: `PageHeader` stacks actions below the title below `sm` (375px screens) and keeps them right-aligned on the title row from `sm` up, so subtitles are no longer squeezed into a narrow column beside the action buttons. Visual only; no API changes.
+- Fixed: `DetailTabs` wraps underline tabs instead of clipping trailing tabs off-screen at narrow widths. Visual only; no API changes.
+- Fixed: `NotificationBellButton` unread count badge now sits on the bell button's top-right corner (`-right-1.5 -top-1.5`) instead of overlapping the Bell icon, including multi-digit counts and both tones. Visual only; no API changes.
+- Fixed: `StatCard` labels wrap instead of truncating with an ellipsis, so long KPI titles remain legible in narrow columns. Visual only; no API changes.
+- Fixed: `Field` help tooltips open below the label row so they cannot cover a dialog title or description. Visual only; no API changes.
+
 ## 0.13.0
 
 - Changed: `Stepper` inactive steps now match live MojaBoard `Step` exactly, via new `--ui-step-inactive-{bg,icon,label}` tokens (`#F3F4F6`/`#9CA3AF`/`#6B7280` light, `#212529`/`#9EA3AE` dark; border gray-300 light, border token dark). All step labels are medium weight at body size like MojaBoard (was semibold/small, muted-foreground). Visual only; no API changes.

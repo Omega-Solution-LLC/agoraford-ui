@@ -190,7 +190,7 @@ export const NotificationBellButton = React.forwardRef<HTMLButtonElement, Notifi
         {unreadCount > 0 ? (
           <span
             className={cn(
-              "absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 font-sans text-caption font-bold leading-none text-white ring-2",
+              "absolute -right-1.5 -top-1.5 flex h-4 min-w-4 items-center justify-center rounded-pill bg-danger px-1 font-sans text-caption font-bold leading-none text-white ring-2",
               tone === "inverse" ? "ring-sidebar" : "ring-surface",
             )}
           >
